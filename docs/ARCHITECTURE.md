@@ -236,3 +236,26 @@ MiniMax-M3의 SWE-bench Pro 59.0, Qwen 계열 비교표, 업로더 refusal 수�
 
 - 다음 문서: [CODE.md](CODE.md) — 표 스키마, 공식·상수 재계산, 출처 대응, 스크립트 구조
 - 사용 절차: [USAGE.md](USAGE.md) — 질문별 진입 경로, 추가·갱신 규약, 자주 틀리는 지점
+
+## 구현 구조와 검증 경로
+
+Open-weight LLM deployment, quantization, hardware sizing, and inference engine guide
+
+
+### 실행과 구성
+
+`docs/uncensored-large-models/scripts/common.sh`, `docs/uncensored-large-models/scripts/serve_gguf.sh`, `docs/uncensored-large-models/scripts/serve_minimax_m3.sh`, `docs/uncensored-large-models/scripts/serve_qwen36_bf16.sh`, `docs/uncensored-large-models/scripts/serve_qwen36_fp8.sh`
+
+### 소스 배치
+
+추적 파일이 있는 주요 경로는 `docs/`입니다.
+
+### 적용 문서
+
+- `docs/ARCHITECTURE.md` (238행)
+
+### 설계 경계
+
+배포 대상은 읽기용 가이드입니다. 본문의 모델 분류 및 외부 참조와 Markdown 검사 설정이 편집 과정의 주요 경계입니다.
+
+검토 기준 커밋은 `8fea3ebef8090e6948b0b2a7c42fb4417e0b1245`입니다.
