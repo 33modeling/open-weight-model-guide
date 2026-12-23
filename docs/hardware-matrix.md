@@ -9,7 +9,10 @@
 | 구성 | 명목 VRAM | 실용 가중치 예산 | 정밀도·통신 특성 |
 |---|---:|---:|---|
 | 2×RTX 2080 Ti 11GB | 22GB | 약 16~18GB | Turing, FP16/INT8, 선택적 NVLink |
+| 1×RTX 3050 6GB | 6GB | 약 3~4GB | Ampere, 화면 출력과 KV 예약 |
+| 1×RTX 4090 24GB | 24GB | 약 19~21GB | Ada, FP8 |
 | 2×RTX 4090 24GB | 48GB | 약 38~42GB | Ada, FP8, NVLink 없음 |
+| 1×RTX 5090 32GB | 32GB | 약 26~28GB | Blackwell SM 12.0, NVFP4 |
 | 2×A100 40GB | 80GB | 약 66~72GB | Ampere, BF16/INT4, FP8 네이티브 아님 |
 | 4×A100 40GB | 160GB | 약 132~144GB | HGX/NVSwitch 권장 |
 | 6×A100 40GB | 240GB | 약 198~216GB | HGX/NVSwitch |
@@ -27,6 +30,23 @@
 실용 예산은 초기 설계용 보수적 범위입니다. llama.cpp의 짧은 context 단일 사용자 구성은 더 많은 공간을 가중치에 쓸 수 있고, vLLM의 긴 context·고동시성 구성은 더 많은 KV 공간이 필요합니다.
 
 ## 소비자 GPU
+
+### 로컬 추론용 세 엔진
+
+[24종 비교표](local-inference.md#모델별-지원표) · [파일 구성](local-model-files.md) · [장비 확인](serving/local-moe.md#장비-확인)
+
+2026-12-24 기준. ❌는 단일 GPU 완전 적재 기준이며 혼합 실행 가능성은 별도로 표시한다. 🧪는 파생 양자화 또는 RAM 병용 검증이 필요하다. △는 실제 컨텍스트와 부속 파일에 따라 달라진다.
+
+| 구성 | 대표 모델·파일 | 판정 | 확인할 조건 |
+|---|---|---|---|
+| 3050 6GB | LFM3 1.7B Q4 1.05GB | ✅ | Magnitude에서 최소 컨텍스트 확인 |
+| 3050 6GB | Qwen3.5 4B Q4 본체 2.99GB | △/🧪 | 비전·초안 포함 4.35GB |
+| 4090 한 장 | Qwen3.8-27B Q4 본체 17.56GB | ✅/🧪 | Magnitude 보조 파일 포함 20.55GB |
+| 4090 한 장 | Qwen4 Compact-v3 조합 28.20GB | ❌ 전체 / 🧪 혼합 | Strata PLE를 RAM에 배치 |
+| 4090 두 장 | Qwen3.8-27B Q6 조합 28.29GB | ✅/🧪 | 두 장 분할과 장치별 KV 확인 |
+| 4090 두 장 | Mistral 5 Nano Compact 조합 40.97GB | △/🧪 | Strata의 GPU별 층 배치와 RAM 사용량 |
+| 4090 한 장 또는 두 장 | Flash-Next Q2_0 디스크 66.42GB | 🧪 | Strata의 모델 메모리 추정 37.6GB, 별도 조회 표 |
+| 5090 한 장 | Qwen3.8-27B QUASAR NVFP4 21.15GB | ✅/🧪 | Basalt 전용 팩, SM 12.0 필수 |
 
 ### 2×RTX 2080 Ti 11GB
 

@@ -8,6 +8,17 @@
 
 각 행의 실제 실행 명령은 [llama.cpp·vLLM·SGLang 서빙 스크립트 인덱스](serving/README.md)에서 GPU 구성별로 연결합니다.
 
+## 로컬 코딩 비교 후보
+
+2026-12-24 기준으로 [Strata·Magnitude·Basalt](local-inference.md)를 쓰는 경우에는 아래 조합을 비교합니다. 실제 저장소에서 동일한 버그 수정과 테스트를 수행하기 전에는 기존 순위를 바꾸지 않습니다.
+
+| 환경 | 비교할 모델 | 검증할 작업 |
+|---|---|---|
+| 3050 6GB | LFM3 1.7B, Qwen3.5 4B | 짧은 함수 작성, JSON 도구 인자 형식 |
+| 4090 한 장 | Qwen4 Compact, Qwen3.8-27B Q4 | 같은 테스트 실패를 제시하고 수정 성공률과 첫 응답 지연 측정 |
+| 4090 두 장 | Qwen3.8-27B Q6, Mistral 5 Nano IQ2, Flash-Next IQ3 | 긴 코드 입력과 병렬 리뷰에서 통과한 테스트 수, 총 완료 시간 비교 |
+| 5090 한 장 | Basalt Qwen3.8-27B NVFP4, Muse Glimmer 1.5 | 동일 입력과 도구 스키마에서 유효한 호출 비율 측정 |
+
 ## 구성별 코딩 1순위
 
 | GPU 구성 | 코딩 목표 | 1순위 모델 | 포맷·배치 | 시작 context | 엔진 |

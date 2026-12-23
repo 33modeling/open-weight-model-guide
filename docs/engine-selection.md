@@ -1,6 +1,8 @@
-# vLLM vs SGLang vs Ollama vs llama.cpp
+# 추론 엔진 선택 가이드
 
 실제 실행 명령은 [서빙 스크립트 인덱스](serving/README.md)와 엔진별 [llama.cpp](serving/llama-cpp.md), [vLLM](serving/vllm.md), [SGLang](serving/sglang.md), [Strata · Basalt · Magnitude](serving/local-moe.md) 문서를 참고하세요.
+
+[로컬 모델 24종의 지원표](local-inference.md#모델별-지원표)에서 엔진과 양자화를 고른 뒤 [디스크 용량](local-model-files.md)을 확인합니다.
 
 ## 결론
 
@@ -25,6 +27,7 @@
 | 35B-A3B FP8 agent loop | PP=2 우선 | SGLang 또는 vLLM | prefix cache·구조화 출력과 실제 지연시간 비교 |
 | 35B-A3B Q3 최대 처리량 | GPU당 독립 replica | llama.cpp | GPU 간 PCIe 통신 제거 |
 | 27B Q4 품질 우선 2 replicas | GPU당 독립 replica | llama.cpp | GPU 지정과 context 제어가 명확 |
+| [27B Q6 또는 대형 MoE](local-inference.md#rtx-4090-두-장) | 한 PC에서 분할 | Magnitude 또는 Strata | GGUF 배치 또는 전용 팩의 RAM·SSD 사용량 확인 |
 | 개인용 한 줄 실행 | 한 GPU 또는 자동 분산 | Ollama | 설치·모델 관리가 가장 간단 |
 
 4090에는 NVLink가 없으므로 “두 GPU를 모두 쓴다”가 항상 빠르다는 뜻은 아닙니다. FP8 한 복제본은 PP=2와 TP=2를 비교하고, Q3/Q4가 한 GPU에 들어가면 독립 복제본을 먼저 사용합니다.
@@ -59,9 +62,9 @@ Strata, Basalt, Magnitude는 MoE의 expert를 GPU 밖에도 두어 GPU 메모리
 
 | 엔진 | 선택할 상황 | 주요 제약 |
 |---|---|---|
-| Strata | 앱이나 터미널에서 메모리에 맞는 모델 팩 실행 | 지원 모델 목록 안에서 선택 |
-| Basalt | RTX 50 시리즈·DGX Spark를 API 서버로 사용 | RTX 40 이하, H100, AMD, Mac 미지원 |
-| Magnitude | 자동 모델 추천, 기존 GGUF 재사용, 여러 에이전트 연결 | 지원 계열의 GGUF만 실행. RTX 30보다 오래된 NVIDIA GPU는 CUDA 경로 미지원 |
+| Strata | 앱이나 터미널에서 메모리에 맞는 모델 팩 실행 | `launch --plan`으로 팩과 사용 메모리 확인 |
+| Basalt | RTX 50 시리즈·DGX Spark를 API 서버로 사용 | 4090·H100은 주 GPU로 사용 불가. [혼합 세대 보조 카드 조건](serving/local-moe.md#basalt) 확인. AMD·Mac 미지원 |
+| Magnitude | 자동 모델 추천, 기존 GGUF 재사용, 여러 에이전트 연결 | `models show`로 지원 GGUF와 컨텍스트 확인. RTX 30보다 오래된 NVIDIA GPU는 CUDA 경로 미지원 |
 
 설치 명령, 하드웨어별 시작점, 공개 측정값은 [개인 PC용 MoE 추론 엔진](serving/local-moe.md)에 있습니다.
 

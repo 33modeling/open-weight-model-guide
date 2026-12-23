@@ -123,10 +123,9 @@ MODEL=qwen27 PROFILE=4090x2 ./scripts/serve_qwen36_fp8.sh
 
 `DRY_RUN=1`을 먼저 돌리는 것을 권합니다. `run()`이 실제 실행 없이 `%q` 이스케이프된 명령만 출력하므로 인자를 눈으로 확인할 수 있습니다.
 
-### Q8. "곧 나올 모델은?"
+### Q8. "Qwen3.8이나 Qwen4를 로컬에서 돌리려면?"
 
-[upcoming/qwen3.8.md](upcoming/qwen3.8.md). 공개 전 준비 문서이며 **본 표에 반영하지 않는다**는 것이 규칙입니다.
-공개되면 문서에 적힌 6단계 순서(model-options → README → hardware-matrix → best-pick → sources → 이 문서 삭제)를 따릅니다.
+[장비별 선택](local-inference.md) → [파일별 용량](local-model-files.md) → [Strata·Magnitude·Basalt 실행](serving/local-moe.md) 순서로 확인합니다. 27B와 Flash-Next는 [실제 배포 파일](model-options.md#로컬-추론-팩)을 사용합니다. [당시 2.4T 전망](upcoming/qwen3.8.md)은 과거 기록으로 남깁니다.
 
 ## 2. 새 모델 추가 절차
 
@@ -185,7 +184,7 @@ MODEL=qwen27 PROFILE=4090x2 ./scripts/serve_qwen36_fp8.sh
 **현재 이 절차가 완결되지 않은 사례가 있습니다.** 8×MI300X와 8×B300은 README 표와 memory-sizing §3에는 있지만 hardware-matrix §전제·memory-sizing §2 예산표·serving 바로가기에는 **행이 없습니다**. 6-GPU 구성도 memory-sizing §2와 serving에 없습니다(CODE.md 7절 E).
 새 하드웨어를 넣을 때 이 결손을 반복하지 마십시오.
 
-**검산 필수**: 예산 행을 넣었으면 `명목 − 장수×예약`을 직접 계산해 대조하십시오. 현재 12행 전부 이 식으로 재현됩니다(CODE.md 4.2).
+**검산 필수**: 예산 행을 넣었으면 `명목 − 장수×예약`을 직접 계산해 대조하십시오. 기존 12행의 검산은 CODE.md 4.2에 있습니다. 단일 3050·4090·5090 예산은 같은 식으로 각각 3~4GB, 19~21GB, 26~28GB입니다.
 
 ## 4. 수치 갱신 규약
 

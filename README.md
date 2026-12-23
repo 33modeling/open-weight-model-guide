@@ -2,11 +2,13 @@
 
 > **에이전트 작업 안내** · 수정 전 [AGENTS.md](./AGENTS.md)를 먼저 읽고 작업할 하위 폴더의 지침도 확인하세요. 자동으로 읽지 않는 도구에서는 첫 요청에 `저장소 루트의 AGENTS.md와 작업 경로의 하위 지침을 먼저 읽고 진행해.`를 덧붙이세요.
 
-2×RTX 2080 Ti부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 가능한 오픈웨이트 모델과 양자화 포맷, 추론 엔진을 정리한 실무 가이드입니다.
+RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 가능한 오픈웨이트 모델과 양자화 포맷, 추론 엔진을 정리한 실무 가이드입니다.
 
-> 기준일: 2026-07-20 (최근 갱신 2026-12-24: 개인 PC용 MoE 추론 엔진 추가)
+> **로컬 추론 가이드 · 2026-12-24**　[Strata · Basalt · Magnitude 모델 24종 비교](docs/local-inference.md) · [양자화별 파일 크기](docs/local-model-files.md) · [실행과 속도 측정](docs/serving/local-moe.md)
 >
-> 예정: Qwen3.8 오픈웨이트 공개 시 추가 — 준비 문서 [docs/upcoming/qwen3.8.md](docs/upcoming/qwen3.8.md)
+> RTX 4090 한 장은 Qwen4 Compact 또는 Qwen3.8-27B Q4, 두 장은 27B Q6 또는 Mistral 5 Nano IQ2부터 검토합니다. 대형 MoE는 RAM과 SSD도 확인합니다. Basalt에는 지원되는 Blackwell 주 GPU가 필요합니다.
+>
+> 기존 서버 구성은 2026-07-20 기준이며 2026-08-04까지 일부 갱신했습니다.
 >
 > 범위: 추론 중심. 학습·파인튜닝 자원은 [학습 GPU 자원 산정](docs/training-sizing.md)에서 별도로 다룹니다. 구성별로 "지금 뭘 띄울까" 한 개만 고르려면 [구성별 최고 성능 픽](docs/best-pick/README.md)을 봅니다.
 
@@ -14,8 +16,11 @@
 
 | GPU 구성 | 명목 VRAM | 주 연결 방식 | 권장 용도 |
 |---|---:|---|---|
+| 1×RTX 3050 6GB | 6GB | PCIe | LFM3 1.7B, Qwen3.5 4B |
 | 2×RTX 2080 Ti 11GB | 22GB | PCIe, 선택적 NVLink bridge | GGUF 로컬 추론 |
-| 2×RTX 4090 24GB | 48GB | PCIe 4.0, NVLink 없음 | 27B~35B 양자화, 2 replicas |
+| 1×RTX 4090 24GB | 24GB | PCIe 4.0 | 27B 밀집, 35B MoE, RAM 혼합 |
+| 2×RTX 4090 24GB | 48GB | PCIe 4.0, NVLink 없음 | Q6 분할, 독립 서버 2개, 대형 MoE |
+| 1×RTX 5090 32GB | 32GB | PCIe | Basalt NVFP4, Gemma 4, Qwen3.8 |
 | 2×A100 40GB | 80GB | PCIe/NVLink | 32B BF16 또는 70B급 INT4 |
 | 4×A100 40GB | 160GB | HGX/NVSwitch 권장 | 122B~235B INT4 |
 | 6×A100 40GB | 240GB | HGX/NVSwitch | MiniMax-M2.7 W4A16 · 235B/397B INT4는 경계 미달 |
@@ -44,10 +49,20 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 |---|---|---|---|
 | 로컬 품질 | [Qwen3.6-27B](https://huggingface.co/unsloth/Qwen3.6-27B-GGUF) | GGUF Q4_K_M · 16.8GB | llama.cpp |
 
+### 단일 GPU 로컬 추론
+
+| 장비 | 시작 모델 | 확인할 항목 |
+|---|---|---|
+| [RTX 3050 6GB](docs/local-inference.md#rtx-3050-6gb와-ram-64gb) | Magnitude LFM3 Q4, Qwen3.5 4B Q4 | 유휴 VRAM과 보조 모델 |
+| [RTX 4090 24GB](docs/local-inference.md#rtx-4090-한-장) | Strata Qwen4 Compact, Magnitude Qwen3.8-27B Q4 | PLE 위치와 컨텍스트 |
+| [RTX 5090 32GB](docs/serving/local-moe.md#basalt) | Basalt Qwen3.8-27B NVFP4, Gemma 4 26B-A4B | SM 12.0, cuBLAS, 모델별 입력 |
+
 ### 2×RTX 4090 24GB — 48GB
 
 | 목표 | 모델 | 포맷 · 가중치 | 엔진 |
 |---|---|---|---|
+| [더 높은 정밀도](docs/local-inference.md#rtx-4090-두-장) | Qwen3.8-27B | GGUF Q6 · 본체 25.30GB | Magnitude |
+| [대형 MoE](docs/local-inference.md#대형-모델의-ram과-ssd-계산) | Qwen3.8-Flash-Next | IQ3_S · 디스크 83.62GB, RAM 병용 | Strata |
 | 코딩·추론 품질 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B-FP8) | FP8 · 30.9GB · TP=2 | vLLM/SGLang |
 | 최대 총 처리량 | [Qwen3.6-35B-A3B](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF) | GGUF Q3 · GPU당 1 replica | llama.cpp |
 
@@ -145,9 +160,10 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 | H100/A100 프로덕션 API | **vLLM** | 높은 동시성, 넓은 모델 지원, TP/PP/DP와 multi-node |
 | 대형 MoE·반복 prefix·agent workload | **SGLang** | RadixAttention, EP, PD disaggregation, 구조화 출력 |
 | 4090/2080 Ti의 GGUF와 CPU offload | **llama.cpp** | 세밀한 GPU layer split, 낮은 오버헤드, 오래된 GPU 지원 |
+| GPU 메모리보다 큰 MoE 실행 | [Strata](docs/serving/local-moe.md#strata) | 전용 팩, 전문가를 GPU·RAM·SSD에 분산 |
+| 장비별 GGUF 선택 | [Magnitude](docs/serving/local-moe.md#magnitude) | 장치별 적합성, 컨텍스트와 배치 확인 |
+| RTX 50 시리즈·지원 Spark의 로컬 MoE API | [Basalt](docs/serving/local-moe.md#basalt) | Blackwell 커널과 모델별 GPU 모드 |
 | 가장 간단한 로컬 실행 | **Ollama** | 자동 GPU 선택·분산, 모델 관리가 쉬움 |
-| 개인 PC에서 GPU 메모리보다 큰 MoE 실행 | **[Strata · Magnitude](docs/serving/local-moe.md)** | expert를 GPU·RAM·SSD에 나눠 적재 |
-| RTX 50 시리즈·DGX Spark의 로컬 MoE API | **[Basalt](docs/serving/local-moe.md#basalt)** | Blackwell 전용 kernel |
 
 중요한 예외:
 
@@ -162,6 +178,7 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 
 이 저장소는 다음 계열을 비교합니다.
 
+- [Qwen3.8·Qwen4](docs/model-options.md#로컬-추론-팩) · [Muse Glimmer, Inkling, Mistral 5, Hy4, Ling, Nemotron 3.5, DeepSeek V4.1 등](docs/local-inference.md#모델별-지원표)
 - [Qwen3](https://huggingface.co/collections/Qwen/qwen3)
 - [Qwen3.5](https://huggingface.co/collections/Qwen/qwen35)
 - [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B), [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B)
@@ -178,12 +195,13 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 
 - [코딩 전용 GPU × 모델 선택표](docs/coding-matrix.md)
 - [전체 하드웨어 × 모델 가능 조건 매트릭스](docs/hardware-matrix.md)
+- [로컬 추론용 3개 엔진과 4090 한 장·두 장 비교](docs/local-inference.md) · [모델별 파일 용량](docs/local-model-files.md)
 - [vLLM vs SGLang vs Ollama vs llama.cpp](docs/engine-selection.md)
 - [llama.cpp · vLLM · SGLang 서빙 스크립트 인덱스](docs/serving/README.md)
+  - [Strata · Basalt · Magnitude 설치와 도구 연결](docs/serving/local-moe.md)
   - [llama.cpp](docs/serving/llama-cpp.md)
   - [vLLM](docs/serving/vllm.md)
   - [SGLang](docs/serving/sglang.md)
-  - [Strata · Basalt · Magnitude](docs/serving/local-moe.md): 개인 PC용 MoE 추론 엔진
 - [모델·양자화 카탈로그와 Hugging Face 링크](docs/model-options.md)
 - [최신 uncensored 모델 카탈로그와 실행 스크립트](docs/uncensored-large-models/README.md) — Qwen3.6 27B/35B, 2×RTX 4090, A100/H100와 MiniMax-M3급 클러스터 구성
 - [VRAM 계산법과 Kimi K3 분석](docs/memory-sizing.md)

@@ -8,6 +8,8 @@ GPU 메모리보다 큰 오픈웨이트 모델을 GPU·RAM·SSD에 나눠 올려
 >
 > 관련 문서: [서빙 인덱스](README.md) · [엔진 선택](../engine-selection.md) · [llama.cpp](llama-cpp.md) · [출처](../sources.md#개인-pc용-moe-추론-엔진)
 
+[장비별 모델 24종 비교](../local-inference.md) · [양자화별 디스크 용량](../local-model-files.md) · [속도 비교 절차](#같은-조건으로-비교하기)
+
 ## 결론
 
 | 상황 | 선택 | 이유 |
@@ -60,23 +62,48 @@ MoE 모델은 토큰마다 전체 expert 중 일부만 사용합니다. 세 엔�
 | API | OpenAI·Anthropic 호환 | OpenAI·Anthropic 호환 | OpenAI·Anthropic 호환 |
 | 기본 포트 | 8080 | 8080 | 10100 |
 
-Basalt는 2026년 10월 Strata 코드에서 출발해 대부분을 다시 작성한 프로젝트입니다. Basalt는 compute capability 12.0·12.1만 주 GPU로 지원하므로 RTX 4090(8.9)과 H100(9.0)에서는 실행할 수 없습니다.
+Basalt는 2026년 10월 Strata 코드에서 출발해 대부분을 다시 작성한 프로젝트입니다. Basalt는 compute capability 12.0·12.1만 주 GPU로 지원하므로 RTX 4090(8.9)과 H100(9.0)만 있는 PC에서는 실행할 수 없습니다. Blackwell과 4090을 함께 쓴다면 [보조 카드 조건](#basalt)을 확인합니다.
+
+## 장비 확인
+
+Linux에서 아래 명령을 모델을 저장할 디렉터리에서 실행합니다. NVIDIA GPU가 없으면 처음 두 줄을 건너뜁니다.
+
+```bash
+nvidia-smi --query-gpu=index,name,driver_version,memory.total,memory.free --format=csv
+nvidia-smi topo -m
+free -h
+df -h .
+```
+
+디스크 여유를 확인합니다. 모델이 들어갈 장치 번호와 유휴 VRAM, 시스템의 `available` RAM을 기록합니다. Linux에서 한 장만 쓰면 토폴로지 검사는 생략할 수 있습니다.
+
+| 장비 | Strata | Magnitude | Basalt |
+|---|---|---|---|
+| RTX 2080 Ti | RTX 20 계열 지원, 모델별 제약 확인 | Vulkan 1.3 요구 기능 확인 | 주 카드 불가 |
+| RTX 3050, 3090, 4090 | NVIDIA 경로 | CUDA SM 8.0 이상 | 주 카드 불가 |
+| RTX 50 계열 SM 12.0 | NVIDIA 경로 | CUDA | 지원 |
+| A100, H100 | 모델별 빌드 확인 | CUDA 하한 충족 | 주 카드 불가 |
+| 그 밖의 데이터센터 GPU | 모델·빌드 확인 | 드라이버·백엔드 확인 | Blackwell 제품명만으로 SM 12.0 지원을 가정하지 않습니다 |
+| 지원되는 AMD, Intel Arc | HIP, SYCL 등 모델별 확인 | Vulkan 1.3과 필수 기능 확인 | 미지원 |
+| Apple Silicon | Mac 앱, 통합 메모리 | macOS 15 이상 Metal | 미지원 |
+| DGX Spark, RTX Spark | 해당 플랫폼 릴리스 확인 | ARM64 OS와 CUDA 조건 확인 | SM 12.1 전용 지침 적용 |
 
 ## 하드웨어별 시작점
 
-Strata의 Qwen4-35B-A3B 팩은 다음 크기로 제공됩니다. 모든 팩은 6GiB GPU 또는 16GiB Mac부터 시작할 수 있고, GPU 메모리가 부족한 만큼 RAM을 사용합니다.
+Strata의 Qwen4-35B-A3B 팩은 개발자 안내상 6GiB GPU 또는 16GiB Mac부터 시작할 수 있습니다. 필요한 시스템 RAM은 팩과 컨텍스트에 따라 달라집니다. [현재 배포 파일](../local-model-files.md#strata)에서 본체와 PLE Q4·Loop·MTP·비전을 포함한 예시를 함께 확인했습니다.
 
-| 팩 | 크기 | 대상 GPU 메모리 |
-|---|---:|---:|
-| Compact | 11.49GB | 12GiB |
-| Balanced | 22.64GB | 24GiB |
-| Ultra | 28.08GB | 32GiB |
+| 팩 | 본체 | 보조 파일 포함 | 검토할 장비 |
+|---|---:|---:|---|
+| Compact-v3 | 15.26GB | 28.20GB | 12~24GiB, 부족분은 RAM에 배치 |
+| Balanced-v3 | 24.87GB | 37.81GB | 24GiB에서 RAM 사용량 확인 |
+| Ultra | 28.08GB | 41.01GB | 32GiB에서 PLE와 KV 공간 확인 |
 
 | PC | 먼저 시도할 구성 |
 |---|---|
-| RTX 3050 6GB, RAM 62GB | Strata + Qwen4-35B-A3B Compact. Basalt는 실행 불가 |
+| RTX 3050 6GB, RAM 64GB급 | Magnitude LFM3 Q4, Qwen3.5 4B Q4부터 시작. Strata Qwen4 Compact는 RAM 병용 실험 |
 | RTX 3060 12GB, RAM 64GB | Strata + Qwen4-35B-A3B Compact 또는 Qwen3.8-Flash-Next Q2_0 |
-| RTX 4090 24GB | Strata 또는 Magnitude + Qwen4-35B-A3B. Strata는 Balanced |
+| RTX 4090 24GB | Strata Qwen4 Compact 또는 Magnitude Qwen3.8-27B Q4 |
+| RTX 4090 두 장 | Magnitude 27B Q6, Mistral 5 Nano IQ2 또는 Strata Flash-Next 분할 |
 | RTX 50 시리즈 | Basalt와 Strata를 같은 프롬프트로 비교 |
 | 모델 전체가 GPU 메모리에 들어감 | [llama.cpp](llama-cpp.md)·[vLLM](vllm.md)도 함께 비교 |
 
@@ -84,7 +111,7 @@ Qwen3.8-Flash-Next는 RAM에 expert 크기와 약 10GB의 여유가 필요합니
 
 ### 공개된 속도 측정
 
-Strata 사용자가 보고한 Qwen4-35B-A3B 측정값입니다. 하드웨어와 설정이 모두 달라 GPU끼리 직접 비교할 수 없습니다.
+[RTX 4090 한 장·두 장의 측정 조건과 결과](../local-inference.md#공개-속도와-해석)는 별도 표에 정리했습니다. 아래는 Strata 사용자가 보고한 Qwen4-35B-A3B 측정값입니다. 하드웨어와 설정이 모두 달라 GPU끼리 직접 비교할 수 없습니다.
 
 | GPU·RAM | 구성 | 생성 속도 | 16K 프롬프트 처리 |
 |---|---|---:|---:|
@@ -130,6 +157,23 @@ strata launch --stop
 
 `--plan` 결과를 확인한 뒤 실행합니다. 모델 이름이 맞지 않으면 `strata launch` 화면에서 선택합니다.
 
+### 장치별 기동 계획
+
+[설치](https://github.com/Niko1221/Strata/releases/tag/v0.2.40) · [실행 옵션](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/TERMINAL_LAUNCH.md) · [여러 GPU](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/MULTI_GPU.md) · [팩별 RAM](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/MODELS.md)
+
+우선 `--plan`으로 모델·GPU·컨텍스트와 추가 다운로드를 확인합니다. 세 줄은 서로 다른 장비의 예시입니다. 두 번째 GPU가 없는 PC에서는 마지막 줄을 실행하지 않습니다.
+
+```bash
+strata launch --plan --family qwen4-35b-a3b --model Compact --gpu 0 --context 8192 --parallel 1
+strata launch --plan --family qwen --model q2_0 --gpu 0 --context 8192 --parallel 1
+strata launch --plan --family qwen --model iq2_xs --gpu 0,1 --context 32768 --parallel 1
+```
+
+- `qwen`은 이 CLI에서 Qwen3.8-Flash-Next를 선택합니다. 27B와 구별합니다. Qwen4의 `Compact`가 실제로 가리키는 파일명과 PLE 정밀도도 확인합니다.
+- 계획이 적합하면 해당 한 줄에서 `--plan`을 빼고 대화식으로 확인합니다. 자동 다운로드 전에 경로·용량·모델 라이선스를 확인합니다. 기동 후 로그에서 배정된 주소와 카드별 층, RAM 및 SSD 사용을 읽습니다.
+- 두 장이면 `strata launch --gpu 0,1`에서 Main과 Helper를 선택할 수 있습니다. `--gpu-roles 1=main,0=helper`로 역할을 지정할 수 있습니다. 소스 트리의 `setup.sh --gpus`와 CLI의 `launch --gpu`는 철자가 다릅니다. 모델별로 분할 허용 범위가 다르므로 계획이 거절되면 한 장과 RAM 조합을 다시 계산합니다.
+- 큰 팩이 SSD에서 전문가를 계속 읽으면 작은 팩으로 바꿔 봅니다. 이미지 입력이 필요 없으면 `--vision off`로 비교합니다. 동시 요청을 늘리기 전에 한 요청이 차지하는 최대 KV 공간을 잽니다.
+
 ### 코딩 도구 연결
 
 `strata connect`는 지원 도구를 보여 줍니다. 도구 이름을 붙이면 설정을 출력하고, `--write`를 추가하면 기존 설정을 백업한 뒤 저장합니다.
@@ -145,6 +189,8 @@ strata connect opencode --check
 ## Basalt
 
 ### 요구 사항
+
+**4090만 있는 PC에서는 Basalt 설치를 건너뜁니다.** Linux x64에서는 CPU의 AVX2 지원도 확인합니다.
 
 - compute capability 12.0인 RTX 50 시리즈 등 Blackwell GPU, 또는 12.1인 DGX Spark·RTX Spark
 - NVIDIA driver R580 이상과 CUDA 13의 cuBLAS
@@ -190,11 +236,37 @@ bin/basalt serve --config basalt_config.json
 
 `http://127.0.0.1:8080/health`의 `loaded`가 `true`이면 요청을 보낼 수 있습니다. 코딩 에이전트에 연결할 때는 8K context가 부족할 수 있으므로 메모리를 확인하며 `max-context`를 늘립니다.
 
+### 여러 카드의 역할과 상한
+
+[설치](https://github.com/jesdga95/basalt/releases/tag/v0.11.0) · [시스템 요구 조건](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/README.md#requirements) · [모델별 모드](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/models/index.md) · [GPU 설정](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/configuration/gpus.md)
+
+Spark SM 12.1은 [Arm64 지침](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/arm64.md)을 따릅니다.
+
+| 모델 | peer 상한 | split 상한 | 주의점 |
+|---|---:|---:|---|
+| Qwen3.8-Flash-Next | 4 | 8 | peer는 전문가와 입력 처리 분담 |
+| Qwen3.8-27B | 2 | 8 | peer로 입력 처리 분담, 생성은 주 GPU |
+| Qwen4-35B-A3B | 4 | 8 | EXL3/STQ는 단일 카드 전용 |
+| DeepSeek V4.1 Flash | 5 | 2 | 전문가 블록 배치 |
+| Hy4-Flash | 4 | 2 | 전문가 블록 배치 |
+| ERNIE 5.5 Flash | 6 | 2 | 텍스트 전용 |
+| Inkling 2 Mini | 2 | 2 | 주 GPU에 못 올린 전문가 분담 |
+| GLM-5.3 Flash | 2 | 불가 | GGUF 변환 필요 |
+| Mistral 5 Nano | 6 | 불가 | 전문가 블록 배치 |
+| Muse Glimmer 1.5 | 불가 | 8 | 층 분할 |
+| Gemma 4, Qwen3.6-35B-A3B | 불가 | 불가 | 단일 GPU |
+
+여러 카드를 지정하면 첫 카드가 주 GPU이며 `gpu-mode`를 명시합니다. `peer`는 보조 카드에 작업 일부를 맡기고 `split`은 층과 해당 KV를 나눕니다. 서버의 `pool`은 카드별 독립 엔진으로 요청을 나눕니다.
+
+- [텐서 분할](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/configuration/gpus.md#tensor-mode)은 **SM 12.0 두 장**에서 Qwen4-35B-A3B와 Mistral 5 Nano에 한해 검토합니다. Qwen4는 공식 NVFP4 팩과 `basalt serve` 또는 `basalt-bench` 조합을 씁니다. Nano는 슬롯 하나만 쓰고 비전과 KV 풀을 끕니다.
+- [혼합 세대](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/configuration/gpus.md#an-older-peer-card)는 SM 12.0 주 카드가 있는 `peer`에서만 검토합니다. RTX 4090을 보조로 쓰려면 `-DPEER_ADA=ON` 빌드가 필요합니다. Flash-Next, GLM-5.3 Flash, DeepSeek, Hy4-Flash에 해당하며 Qwen3.8-27B와 Inkling은 거절합니다. Ampere 보조 카드는 `-DPEER_AMPERE=ON` 빌드와 해당 모델의 SM 8.6 또는 8.0 지원을 모두 확인합니다.
+- [개발자용 아키텍처 문서](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/architecture/multi-gpu.md)에는 `tensor`가 예약 상태로 남아 있고 모델 색인에도 일부 `split` 지원이 누락돼 있습니다. 위 표는 같은 커밋의 GPU 설정 문서와 [DeepSeek](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/models/deepseek41.md), [Hy4](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/models/hy4-flash.md), [ERNIE](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/models/ernie55.md) 등 개별 모델 가이드를 우선했습니다. 실제 바이너리가 거절한 조합은 사용 가능으로 집계하지 않습니다.
+
 ## Magnitude
 
 ### 설치
 
-데스크톱 앱은 [공식 다운로드](https://magnitude.dev/download)에서 받습니다. Linux 패키지는 glibc 2.34 이상이 필요합니다.
+데스크톱 앱은 [공식 다운로드](https://magnitude.dev/download)에서 받습니다. Linux 패키지 설치 조건과 별도로 [CPU 백엔드의 glibc 2.35 요건](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/docs/compatibility.md)도 확인합니다.
 
 서버용 CLI:
 
@@ -206,20 +278,31 @@ sh magnitude-install.sh
 
 ### 실행
 
-첫 번째 터미널에서 서버를 실행합니다.
+[설치와 릴리스](https://github.com/magnitudedev/magnitude/releases) · [CLI](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/docs/reference.mdx) · [장치와 배치](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/docs/hardware.mdx) · [호환 하한](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/docs/compatibility.md)
+
+일반 Linux x64의 NVIDIA 경로는 Ampere 이상, R525 이상 드라이버가 기준입니다. CUDA 툴킷을 따로 설치할 필요는 없습니다. 데스크톱 앱이 이미 실행 중이면 같은 서비스를 다시 띄우지 않습니다. CLI만 설치했으면 첫 터미널에서 `magnitude serve`를 실행하고 두 번째 터미널에서 확인합니다.
 
 ```bash
-magnitude serve
-```
-
-두 번째 터미널에서 추천 모델을 확인하고 내려받습니다.
-
-```bash
+magnitude status
 magnitude hardware
-magnitude models recommend
-magnitude models pull "MODEL_ID"
-magnitude models load "MODEL_ID"
+magnitude devices list
+magnitude memory show
+magnitude models recommend --limit 25
+magnitude models search "Qwen3.8"
+magnitude models show qwen3.8-27b
+magnitude models show unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL
 ```
+
+1. `models show`가 보고한 배치와 사용 가능 컨텍스트를 읽습니다. 한 장에서 검사할 때는 `magnitude devices set 0`, 두 장을 허용할 때는 `magnitude devices set 0 1`로 선택한 뒤 같은 `show`를 비교합니다. 번호는 `devices list`를 따릅니다. 두 장을 허용해도 엔진이 유리하다고 판단하면 한 장만 쓸 수 있습니다.
+2. 4090 한 장에서 위 Q4가 적합할 때만 아래 파일을 받습니다. 3050에서는 `lfm3-1.7b`부터 확인합니다. `--force`로 부적합 경고를 넘기지 않습니다.
+
+   ```bash
+   magnitude models pull unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL
+   magnitude models list --all
+   ```
+
+3. 백그라운드 다운로드가 끝나면 `magnitude models load <model-id>`의 자리표시자를 목록에 나온 실제 ID로 바꿉니다. `magnitude status`로 로드 상태를 확인합니다. 비교 후 `magnitude models stop <model-id>`를 사용합니다. 원래 자동 선택이었다면 `magnitude devices set auto`로 복원합니다.
+4. 권장 목록에서 빠졌을 때는 `models list --all`, `models show`와 [지원 모델](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/docs/models.mdx)을 확인합니다. 전체 컨텍스트가 안 들어가면 가능한 2의 거듭제곱으로 줄이며 하한은 32K입니다. 8K 입력을 시험하더라도 실제 확보한 컨텍스트 길이를 같이 기록합니다.
 
 브라우저 화면은 `magnitude app open`으로 엽니다. 모델은 요청이 한 시간 없으면 메모리에서 내려가며, 다음 요청 때 다시 적재됩니다.
 
@@ -271,3 +354,20 @@ Strata와 Basalt는 기본 포트가 같으므로 동시에 실행할 때 한쪽
 3. 같은 모델, 양자화, context, 프롬프트로 첫 토큰 시간과 생성 속도를 비교합니다.
 4. 실제 업무 예시로 정답률, 한국어, tool calling을 확인합니다.
 5. 모델 라이선스는 엔진 라이선스와 별도로 확인합니다.
+
+## 같은 조건으로 비교하기
+
+1. 모델 버전, 양자화, 엔진 버전, CPU·RAM·GPU·PCIe 연결, 이미지·초안·thinking 설정을 고정합니다. 같은 입력과 최대 출력 200토큰을 씁니다. 다른 모델이면 토크나이저별 실제 입력 토큰 수도 적습니다.
+2. 1K, 8K, 32K 입력에서 각각 동시 요청 1개로 시작합니다. 모델 로드 시간과 최초 요청 시간을 분리합니다. 예열 뒤 서로 다른 접두어로 3회 측정해 중앙값을 씁니다. 캐시 재사용 효과는 동일 접두어로 별도 측정합니다.
+3. 같은 장비에서 요청 2개와 4개를 시험합니다. 한 장, 두 장 분할, 두 독립 서버를 비교할 때는 동일한 총 요청 수와 출력 제한을 유지합니다.
+4. 한국어 지시 준수와 요약 누락, 정답이 정해진 수학 문제의 정답률, 코드의 단위 테스트 통과 수를 함께 기록합니다. 빠르지만 오답이 늘어난 양자화를 구분할 수 있습니다.
+
+| 기록 항목 | 계산·관찰 방법 |
+|---|---|
+| 첫 토큰 지연 | 클라이언트가 보낸 시점부터 첫 실제 출력 토큰까지 측정. 메타데이터 이벤트 제외 |
+| 생성 tok/s | 출력이 2토큰 이상일 때 (출력 토큰 수 − 1) ÷ 첫 토큰부터 마지막 토큰까지의 초 |
+| 합산 tok/s | 모든 요청의 출력 토큰 합 ÷ 첫 요청 발송부터 마지막 요청 종료까지의 초 |
+| 메모리 | GPU별 최대 사용량, RAM 가용량 최저치, swap 및 SSD 읽기. 두 카드의 평균으로 대체하지 않습니다 |
+| 오류 | 로드 거절, 컨텍스트 축소, 메모리 부족, 시간 초과를 각각 기록합니다. 실패한 실행의 속도는 미측정으로 남깁니다 |
+
+서버가 뜨지 않으면 먼저 실패 단계를 찾습니다. 장치가 없으면 드라이버와 엔진의 지원 세대를 확인합니다. 파일을 못 읽으면 분할 조각과 버전을 맞춥니다. 생성 중 메모리 부족은 동시 요청, 컨텍스트, 부속 모델 순으로 점유량을 확인합니다. SSD 읽기가 계속 늘면서 응답이 늦으면 더 작은 팩과 비교합니다.

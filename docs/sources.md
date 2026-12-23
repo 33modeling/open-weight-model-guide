@@ -1,8 +1,41 @@
 # 출처와 측정 기준
 
-기준일은 2026-07-20입니다. 하드웨어는 NVIDIA 공식 사양, 모델은 개발사의 공식 Hugging Face 저장소, 엔진은 공식 문서를 우선했습니다.
+기존 서버 표의 기준일은 2026-07-20입니다. 로컬 엔진 자료는 2026-12-24에 따로 확인했습니다. 하드웨어는 NVIDIA 공식 사양, 모델은 개발사의 공식 Hugging Face 저장소, 엔진은 공식 문서를 우선했습니다.
+
+## 로컬 추론 엔진
+
+[장비별 판정](local-inference.md) · [파일 크기 원장](local-model-files.md) · [실행 절차](serving/local-moe.md)
+
+릴리스는 설치 기준, 커밋 링크는 조사한 소스 기준이다. 릴리스 바이너리와 이후 소스가 다를 수 있다. 모델 지원은 해당 버전의 카탈로그와 모델별 명령을 함께 확인한다.
+
+| 엔진 | 릴리스와 코드 라이선스 | 확인한 원본 |
+|---|---|---|
+| Strata | [0.2.40](https://github.com/Niko1221/Strata/releases/tag/v0.2.40) · [MIT](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/LICENSE) | [지원 모델](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/README.md#models), [메모리 표](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/MODELS.md), [Qwen4 파일](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/qwen4_family.py), [여러 GPU](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/MULTI_GPU.md) |
+| Magnitude | [CLI 0.3.51](https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.51) · [Apache-2.0](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/LICENSE) | [장치 요건](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/docs/compatibility.md), [모델 및 보조 파일](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/catalog/models.json), [저장소 리비전](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/catalog/models.lock.json) |
+| Basalt | [0.11.0](https://github.com/jesdga95/basalt/releases/tag/v0.11.0) · [MIT](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/LICENSE) | [장치 요건](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/README.md#requirements), [팩·입력·GPU 수](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/models/models.json), [GPU 모드와 예외](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/configuration/gpus.md) |
+
+### Qwen3.8과 Qwen4
+
+| 원본 모델 카드 | 구조 | 원본 사용 조건 | 확인한 배포 예시 |
+|---|---|---|---|
+| [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0) | 27B 밀집 | Apache-2.0 | Magnitude UD-Q4_K_XL 본체 17.56GB |
+| [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa) | 125B 중 6B 활성, n-gram 51B와 MTP 4B 별도 | Qwen Community 1.0 | Strata Q2_0 두 조각 66.42GB |
+| [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8) | 35B 중 3B 활성, PLE 사용 | Apache-2.0 | Strata Compact-v3 본체 15.26GB |
+
+코드와 원본 가중치의 라이선스는 독립적이다. 양자화 팩·초안 모델·비전 가중치가 별도 저장소에서 오면 각 카드의 이용 및 재배포 조건을 함께 확인한다.
+
+### 파일 합산과 판정 재현
+
+- Hugging Face의 `/api/models/{owner}/{repo}/revision/{sha}?blobs=true`에서 해당 파일의 `siblings[].size`를 가져와 바이트로 합산한 후 10⁹으로 나눈다. 링크의 `tree/{sha}`가 산정에 쓴 버전이다. 파일 크기 표는 소수 둘째 자리까지 표시한다. 표시값끼리 더하면 반올림 차이가 생길 수 있다.
+- Strata는 모델별 대표 팩 32개 조합을 골랐다. 본체, 필수 조회 표, 선택 보조 파일을 행마다 구분한다. Magnitude는 카탈로그의 18개 모델과 55개 양자화에 대해 잠긴 리비전의 모든 분할 조각과 공유 파일을 한 번씩 합산한다. 별도 초안과 비전 파일은 각각 더한다. Basalt는 14개 항목의 기성 파일 26개를 확인했고 직접 변환이 필요한 GLM은 크기를 미확인으로 표시한다.
+- 비교표의 24종은 동일 모델의 양자화와 공급자를 한 행으로 묶은 수다. 날짜가 다른 DeepSeek는 한 행 안에서 구분한다. 모델명에 ‘Small’이 들어가도 규모는 실제 파라미터 수로 확인한다.
+- [공개 속도](local-inference.md#공개-속도와-해석)는 엔진 개발자와 사용자 측정이다. 교차 검증 전 참고치이며 기존 코딩·서버 순위에는 반영하지 않았다.
 
 ## 하드웨어
+
+- [NVIDIA RTX 3050 제품군](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/) · 6GB 모델을 기준으로 산정
+- [NVIDIA RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/) · 32GB
+- [NVIDIA CUDA GPU 세대와 Compute Capability](https://developer.nvidia.com/cuda-gpus)
 
 - [NVIDIA H100 Tensor Core GPU](https://www.nvidia.com/en-us/data-center/h100/)
   - H100 SXM 80GB
@@ -159,6 +192,8 @@
   - OpenAI 호환 endpoint, API key, context/parallel, auto-fit와 metrics
 
 ## 개인 PC용 MoE 추론 엔진
+
+[확인한 릴리스와 고정 소스](#로컬-추론-엔진) · [모델별 용량](local-model-files.md) · [실행과 API 연결](serving/local-moe.md)
 
 2026-12-24에 확인했습니다. 속도는 각 프로젝트나 사용자가 보고한 값이며 이 저장소에서 재현하지 않았습니다.
 

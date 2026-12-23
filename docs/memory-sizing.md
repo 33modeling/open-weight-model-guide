@@ -1,5 +1,7 @@
 # VRAM 산정법
 
+Strata의 PLE·Engram, Magnitude의 공유 조각 등은 [로컬 추론 메모리 예시](local-inference.md#대형-모델의-ram과-ssd-계산)와 [디스크 용량](local-model-files.md)을 함께 본다. 예약값에 비전·초안 모델을 포함하면 그 용량을 한 번만 계산한다.
+
 ## 1. 순수 가중치 하한
 
 ```text
@@ -43,7 +45,9 @@ weight_bytes = parameter_count × bits_per_weight ÷ 8
 | GPU | GPU당 예약 | 이유 |
 |---|---:|---|
 | RTX 2080 Ti 11GB | 2~3GB | 작은 VRAM에서 context 공간 확보 |
+| RTX 3050 6GB | 2~3GB | 화면 출력, runtime, KV |
 | RTX 4090 24GB | 3~5GB | runtime, KV, display 사용 가능성 |
+| RTX 5090 32GB | 4~6GB | KV, runtime, 비전 및 초안 모델 |
 | A100 40GB | 4~7GB | runtime, KV, NCCL |
 | A100/H100 80GB | 8~12GB | 긴 context와 production buffer |
 
@@ -52,7 +56,10 @@ weight_bytes = parameter_count × bits_per_weight ÷ 8
 | 구성 | 명목 VRAM | 실용 가중치 예산 |
 |---|---:|---:|
 | 2×2080 Ti | 22GB | 16~18GB |
+| 1×3050 | 6GB | 3~4GB |
+| 1×4090 | 24GB | 19~21GB |
 | 2×4090 | 48GB | 38~42GB |
+| 1×5090 | 32GB | 26~28GB |
 | 2×A100 40GB | 80GB | 66~72GB |
 | 4×A100 40GB | 160GB | 132~144GB |
 | 8×A100 40GB | 320GB | 264~288GB |
@@ -70,7 +77,9 @@ weight_bytes = parameter_count × bits_per_weight ÷ 8
 | GPU | 세대 | 네이티브 우선 정밀도 | 주의점 |
 |---|---|---|---|
 | RTX 2080 Ti | Turing, SM 7.5 | FP16, INT8, GPTQ/AWQ, GGUF | BF16·FP8 네이티브 아님 |
+| RTX 3050 | Ampere, SM 8.6 | FP16/BF16, INT8, GGUF | 6GB와 8GB 구분 |
 | RTX 4090 | Ada, SM 8.9 | FP16/BF16, FP8, GPTQ/AWQ | NVLink 없음 |
+| RTX 5090 | Blackwell, SM 12.0 | FP16/BF16, FP8, NVFP4 | Basalt 모델별 정밀도 확인 |
 | A100 | Ampere, SM 8.0 | BF16/FP16, INT8/INT4, GPTQ/AWQ | FP8 Tensor Core 없음 |
 | H100 | Hopper, SM 9.0 | BF16/FP16, FP8, INT8 | FP4는 Blackwell 네이티브 경로와 다름 |
 | MI300X | CDNA 3 (gfx942) | BF16/FP16, FP8, INT8 | ROCm 스택 — CUDA 전용 kernel·양자화 경로 비호환 |

@@ -15,9 +15,14 @@
 
 ## GPU 구성별 바로가기
 
+개인 PC에서는 [모델 24종의 장비별 선택표](../local-inference.md)와 [팩별 디스크 용량](../local-model-files.md)을 확인합니다.
+
 | GPU 구성 | 추천 시작점 | 실행 명령 |
 |---|---|---|
-| 개인 PC, GPU 6~32GB | Qwen4-35B-A3B | [Strata · Basalt · Magnitude](local-moe.md#하드웨어별-시작점) |
+| 1×RTX 3050 6GB | LFM3 Q4, Qwen3.5 4B Q4 | [Magnitude](local-moe.md#magnitude) |
+| 1×RTX 4090 24GB | Qwen4 Compact 또는 Qwen3.8-27B Q4 | [Strata](local-moe.md#strata) · [Magnitude](local-moe.md#magnitude) |
+| 2×RTX 4090 24GB | Flash-Next 또는 27B Q6 분할 | [장치 선택과 측정](local-moe.md) |
+| 1×RTX 5090 32GB | Qwen3.8-27B NVFP4, Gemma 4 26B | [Basalt](local-moe.md#basalt) |
 | 2×RTX 2080 Ti 11GB | Qwen3.6-27B GGUF Q4_K_M | [llama.cpp layer split](llama-cpp.md#2x-rtx-2080-ti-qwen36-27b) |
 | 2×RTX 4090 24GB | Qwen3.6-27B/35B-A3B FP8 한 복제본 | [vLLM PP=2](vllm.md#2x-rtx-4090-qwen36), [SGLang PP=2](sglang.md#2x-rtx-4090-qwen36) |
 | 2×RTX 4090 24GB | Qwen3.6 GGUF 두 복제본 | [llama.cpp GPU별 독립 서버](llama-cpp.md#2x-rtx-4090-two-replicas) |

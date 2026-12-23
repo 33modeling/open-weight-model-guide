@@ -1,6 +1,6 @@
 # 모델·양자화 카탈로그
 
-크기는 2026-07-19 기준 Hugging Face 현재 파일의 합계입니다. 저장소 전체 history 용량이 아니라 현재 체크포인트 파일을 기준으로 했습니다.
+기존 표는 2026-07-19 기준입니다. Qwen3.8과 Qwen4의 로컬 팩은 2026-12-24 기준이며 [전체 24종의 파일 크기와 합산 조건](local-model-files.md)을 따로 정리했습니다. 저장소 전체 history 용량이 아니라 현재 체크포인트 파일을 기준으로 했습니다.
 
 > Uncensored, abliterated 파생 모델은 [최신 uncensored 모델 전용 카탈로그](uncensored-large-models/README.md)에서 별도로 다룹니다. Qwen3.6 27B/35B의 2×RTX 4090 실행부터 A100/H100와 MiniMax-M3급 클러스터까지 현재 모델 카드 기준으로 분리했습니다.
 
@@ -9,13 +9,16 @@
 | 모델 | 포맷 | 현재 파일 크기 | 추천 최소 구성 | Hugging Face |
 |---|---|---:|---|---|
 | gpt-oss-20b | MXFP4 | 공식 runtime 16GB 이내 | GPU 16GB+ | [공식](https://huggingface.co/openai/gpt-oss-20b) |
+| Qwen4-35B-A3B | Strata Compact-v3 | 본체 15.26GB | 1×4090 + RAM | [팩](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/7075570aadec5c33168c9295521d032bc2b83c48) |
 | Qwen3.6-27B | GGUF Q4_K_M | 16.8GB | 2×2080 Ti 또는 1×4090 | [공식](https://huggingface.co/Qwen/Qwen3.6-27B) · [GGUF](https://huggingface.co/unsloth/Qwen3.6-27B-GGUF) |
+| Qwen3.8-27B | Magnitude GGUF UD-Q4_K_XL | 본체 17.56GB | 1×4090 | [GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4ca720788d1e01f1bff70c033e0d0028fd02e502) |
 | Gemma 3 27B | QAT Q4_0 GGUF | 18.1GB | 2×2080 Ti 또는 1×4090 | [QAT GGUF](https://huggingface.co/google/gemma-3-27b-it-qat-q4_0-gguf) |
 | Qwen3-32B | GGUF Q4_K_M | 19.8GB | 1×4090 | [공식](https://huggingface.co/Qwen/Qwen3-32B) · [GGUF](https://huggingface.co/unsloth/Qwen3-32B-GGUF) |
 | Qwen3.6-35B-A3B | GGUF Q4_K_M | 22.1GB | 1×4090, 짧은 context | [공식](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) · [GGUF](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF) |
 | Qwen3.6-27B | FP8 | 30.9GB | 2×4090 | [FP8](https://huggingface.co/Qwen/Qwen3.6-27B-FP8) |
 | Qwen3.6-35B-A3B | FP8 | 37.5GB | 2×4090 | [FP8](https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8) |
 | Qwen3-32B | BF16 | 65.5GB | 2×A100 40GB | [공식](https://huggingface.co/Qwen/Qwen3-32B) |
+| Qwen3.8-Flash-Next | Strata GGUF Q2_0 | 조회 표 포함 66.42GB | 1×4090 + RAM 64GB + SSD | [GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/tree/c3e6af47c7b11706ce9e81bf93044468c696c2aa) |
 | Laguna XS 2.1 | BF16 (33B-A3B) | 66.9GB | 1×H100 또는 2×4090 양자화 | [공식](https://huggingface.co/poolside/Laguna-XS-2.1) |
 | Qwen3.5-122B-A10B | GPTQ INT4 | 78.9GB | 2×A100/H100 80GB | [INT4](https://huggingface.co/Qwen/Qwen3.5-122B-A10B-GPTQ-Int4) |
 | Nemotron-3-Super-120B-A12B | NVFP4 | 80.3GB | Blackwell 우선, Hopper는 W4A16 경로 확인 | [공식](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4) |
@@ -37,6 +40,18 @@
 | GLM-5.2 | FP8 | 755.6GB | 16×H100 | [공식](https://huggingface.co/zai-org/GLM-5.2-FP8) |
 | DeepSeek V4 Pro | FP4+FP8 | 864.7GB | 16×H100 | [공식](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) |
 | Kimi K3 | 공식 MXFP4 | 1560.9GB | 16×H200/8×B300급, 공식 권장 64 accelerators | [공식](https://huggingface.co/moonshotai/Kimi-K3) |
+
+## 로컬 추론 팩
+
+[장비별 모델 선택표](local-inference.md) · [Strata](local-model-files.md#strata) · [Magnitude](local-model-files.md#magnitude) · [Basalt](local-model-files.md#basalt) · [원본과 라이선스](sources.md#qwen38과-qwen4)
+
+| 계열 | 구조 | Basalt 카탈로그의 최대 컨텍스트 | 팩별 차이 |
+|---|---|---:|---|
+| Qwen3.8-27B | 27B 밀집 | 262,144 | Magnitude Q4 본체 17.56GB, Q6 25.30GB. Basalt QUASAR NVFP4 21.15GB |
+| Qwen3.8-Flash-Next | 125B-A6B + 조회 표와 MTP | 262,144 | Strata Q2_0 66.42GB, Magnitude Q2_0과 초안 69.21GB. Basalt는 별도 변환 팩 |
+| Qwen4-35B-A3B | 35B-A3B MoE | 1,048,576 | Strata Compact-v3와 보조 파일 28.20GB부터. Magnitude IQ2_S 조합 36.84GB, Basalt NVFP4 34.38GB |
+
+실제 컨텍스트는 GPU, KV 정밀도와 동시 요청 수에 따라 줄어든다. Qwen3.8-27B와 Flash-Next의 용량을 서로 대입하지 않는다. [실행 전 확인](serving/local-moe.md)에서 엔진별 배치와 현재 장비에서 가능한 길이를 확인한다.
 
 ## Qwen3.6
 
