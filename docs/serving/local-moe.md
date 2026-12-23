@@ -347,6 +347,26 @@ Strata와 Basalt는 기본 포트가 같으므로 동시에 실행할 때 한쪽
 - 로컬 모델을 쓰더라도 연결한 코딩 도구의 외부 통신은 별도로 확인합니다.
 - 설치 스크립트는 내용을 확인한 뒤 실행합니다.
 
+## 그 밖의 로컬 도구
+
+2026-12-24에 각 저장소를 확인했습니다. 속도는 제작자나 사용자가 보고한 값이며 직접 측정하지 않았습니다.
+
+| 도구 | 용도 | 확인할 점 |
+|---|---|---|
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | GGUF 범용 실행. `--fit`으로 자동 배치하고 `--n-cpu-moe N`으로 앞쪽 N개 층의 expert를 RAM에 둠 | 전용 엔진과 같은 조건으로 속도 비교 |
+| [HyperQwen](https://github.com/syv-ai/HyperQwen) | 24GB NVIDIA GPU에서 Qwen4-35B-A3B를 vLLM으로 제공. RTX 4090 사용자 보고는 요청 1개에서 173~303 tok/s, 48개에서 합계 2,651~2,983 tok/s | Linux 또는 WSL2, Docker, 디스크 60GB, RAM 16GB. 최고 속도에는 RAM 42GB |
+| [KTransformers](https://github.com/kvcache-ai/ktransformers) | CPU와 GPU를 함께 쓰는 대형 MoE 추론과 미세조정 | 모델별 설치 안내 |
+| [Project Maya](https://github.com/mw00/project-maya) | GLM-5.3, DeepSeek V4.1 Flash, MiniMax M3.1 Flash를 GPU 1~16장에서 실행 | Qwen4와 Mistral 5 Nano 엔진에는 별도 출처 표시 라이선스 적용 |
+| [ExLlamaV3](https://github.com/turboderp-org/exllamav3) | EXL3 양자화와 여러 GPU 분산 | API 서버는 [TabbyAPI](https://github.com/theroyallab/tabbyAPI) 사용 |
+| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Strata에 없는 모델까지 지원 | 다수 모델이 실험 단계 |
+| [Splash](https://github.com/incoai/splash) | Apple Silicon용 추론 서버 | M3 이상, macOS 26.4 이상 |
+| [whichllm](https://github.com/Andyyyy64/whichllm) | PC 사양에 맞는 모델 추천 | 추천 결과를 실제 메모리 사용량으로 확인 |
+
+```bash
+uvx whichllm@latest
+uvx whichllm@latest --gpu "RTX 4090"
+```
+
 ## 선택 전 확인
 
 1. `nvidia-smi`로 GPU 이름, 메모리, driver를 확인합니다.

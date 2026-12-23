@@ -2,6 +2,8 @@
 
 실제 실행 명령은 [서빙 스크립트 인덱스](serving/README.md)와 엔진별 [llama.cpp](serving/llama-cpp.md), [vLLM](serving/vllm.md), [SGLang](serving/sglang.md), [Strata · Basalt · Magnitude](serving/local-moe.md) 문서를 참고하세요.
 
+개인 PC에서 쓸 수 있는 [HyperQwen, KTransformers, Project Maya 등](serving/local-moe.md#그-밖의-로컬-도구)도 비교할 수 있습니다.
+
 [로컬 모델 24종의 지원표](local-inference.md#모델별-지원표)에서 엔진과 양자화를 고른 뒤 [디스크 용량](local-model-files.md)을 확인합니다.
 
 ## 결론

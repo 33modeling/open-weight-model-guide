@@ -13,6 +13,10 @@
 
 [엔진 선택 가이드](../engine-selection.md)에서 먼저 엔진을 고르고, 아래 표에서 GPU 구성에 맞는 명령으로 이동합니다.
 
+## 신규 모델 실행 명령
+
+Qwen4, Muse Glimmer 1.5, GLM-5.3, DeepSeek V4.1, MiniMax M3.1의 명령은 [서버용 신규 모델](../models-2026-h2.md#실행-명령)에 있습니다. Qwen3.8-27B는 아래 Qwen3.6-27B 명령에서 모델 ID를 바꿔 시작합니다. vLLM 0.17.0 이상이 필요하며 parser는 같습니다.
+
 ## GPU 구성별 바로가기
 
 개인 PC에서는 [모델 24종의 장비별 선택표](../local-inference.md)와 [팩별 디스크 용량](../local-model-files.md)을 확인합니다.

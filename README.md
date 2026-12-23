@@ -8,7 +8,9 @@ RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 �
 >
 > RTX 4090 한 장은 Qwen4 Compact 또는 Qwen3.8-27B Q4, 두 장은 27B Q6 또는 Mistral 5 Nano IQ2부터 검토합니다. 대형 MoE는 RAM과 SSD도 확인합니다. Basalt에는 지원되는 Blackwell 주 GPU가 필요합니다.
 >
-> 기존 서버 구성은 2026-07-20 기준이며 2026-08-04까지 일부 갱신했습니다.
+> **서버용 신규 모델 · 2026-12-24**　[Qwen4, GLM-5.3/5.4, DeepSeek V4.1, MiniMax M3.1, Kimi K3.1, Mistral 5의 크기·실행 명령·라이선스](docs/models-2026-h2.md)
+>
+> 기존 서버 구성은 2026-07-20 기준이며 2026-08-04까지 일부 갱신했습니다. Qwen3.6-27B 추천은 2026-12-24에 파일 크기가 거의 같은 Qwen3.8-27B로 바꿨습니다.
 >
 > 범위: 추론 중심. 학습·파인튜닝 자원은 [학습 GPU 자원 산정](docs/training-sizing.md)에서 별도로 다룹니다. 구성별로 "지금 뭘 띄울까" 한 개만 고르려면 [구성별 최고 성능 픽](docs/best-pick/README.md)을 봅니다.
 
@@ -47,7 +49,7 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 
 | 목표 | 모델 | 포맷 · 가중치 | 엔진 |
 |---|---|---|---|
-| 로컬 품질 | [Qwen3.6-27B](https://huggingface.co/unsloth/Qwen3.6-27B-GGUF) | GGUF Q4_K_M · 16.8GB | llama.cpp |
+| 로컬 품질 | [Qwen3.8-27B](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) | GGUF UD-Q4_K_M · 16.6GB | llama.cpp |
 
 ### 단일 GPU 로컬 추론
 
@@ -63,7 +65,7 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 |---|---|---|---|
 | [더 높은 정밀도](docs/local-inference.md#rtx-4090-두-장) | Qwen3.8-27B | GGUF Q6 · 본체 25.30GB | Magnitude |
 | [대형 MoE](docs/local-inference.md#대형-모델의-ram과-ssd-계산) | Qwen3.8-Flash-Next | IQ3_S · 디스크 83.62GB, RAM 병용 | Strata |
-| 코딩·추론 품질 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B-FP8) | FP8 · 30.9GB · TP=2 | vLLM/SGLang |
+| 코딩·추론 품질 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | FP8 · 30.9GB · TP=2 | vLLM/SGLang |
 | 최대 총 처리량 | [Qwen3.6-35B-A3B](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF) | GGUF Q3 · GPU당 1 replica | llama.cpp |
 
 - 세부 선택: [27B Dense vs 35B-A3B 결정표](docs/hardware-matrix.md#qwen36-27b-dense-vs-35b-a3b-결정표)
@@ -73,7 +75,7 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 | 장수 | 목표 | 모델 | 포맷 · 가중치 | 엔진 |
 |---:|---|---|---|---|
 | 2 | 균형 | [Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B) | BF16 · 66.9GB | vLLM |
-| 2 | 코딩 품질 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | BF16 · 55.6GB · TP=2 | vLLM |
+| 2 | 코딩 품질 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | BF16 · 55.6GB · TP=2 | vLLM |
 | 4 | 최대 모델 | [Qwen3-235B-A22B](https://huggingface.co/Qwen/Qwen3-235B-A22B-GPTQ-Int4) | GPTQ INT4 · 239GB급 | vLLM |
 | 6 | coding agent | [MiniMax-M2.7](https://huggingface.co/demon-zombie/MiniMax-M2.7-AWQ-4bit) | AWQ W4A16 · 119.8GB · KV 여유 | vLLM |
 | 8 | 최대 모델 | [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B-GPTQ-Int4) | GPTQ INT4 · 235.7GB | vLLM |
@@ -85,7 +87,7 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 | 장수 | 목표 | 모델 | 포맷 · 가중치 | 엔진 |
 |---:|---|---|---|---|
 | 2 | 최대 모델 | [Qwen3-235B-A22B](https://huggingface.co/Qwen/Qwen3-235B-A22B-GPTQ-Int4) | GPTQ INT4 | vLLM |
-| 2 | 품질 + 2 replicas | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | BF16 · GPU당 1 replica | vLLM |
+| 2 | 품질 + 2 replicas | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | BF16 · GPU당 1 replica | vLLM |
 | 4 | 최대 모델 | [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B-GPTQ-Int4) | GPTQ INT4 · 235.7GB | vLLM |
 | 4 | coding agent | [MiniMax-M2.7](https://huggingface.co/MiniMaxAI/MiniMax-M2.7) | 공식 FP8 · 230.1GB¹ | vLLM |
 | 6 | 최대 모델·넓은 KV | [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B-GPTQ-Int4) | GPTQ INT4 · 235.7GB · KV ~240GB | vLLM/SGLang |
@@ -98,7 +100,7 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 | 장수 | 목표 | 모델 | 포맷 · 가중치 | 엔진 |
 |---:|---|---|---|---|
 | 2 | 균형 | [Qwen3.5-122B-A10B](https://huggingface.co/Qwen/Qwen3.5-122B-A10B-FP8) | FP8 | vLLM |
-| 2 | 코딩 품질·복제 유연성 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B-FP8) | FP8 · 30.9GB · GPU당 1 replica | vLLM/SGLang |
+| 2 | 코딩 품질·복제 유연성 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | FP8 · 30.9GB · GPU당 1 replica | vLLM/SGLang |
 | 4 | coding agent | [MiniMax-M2.7](https://huggingface.co/MiniMaxAI/MiniMax-M2.7) | FP8 · 230.1GB | SGLang/vLLM |
 | 4 | agent loop 속도 | [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8) | FP8 · 37.5GB · GPU당 1 replica | vLLM/SGLang |
 | 6 | 장문 context·코딩 | [GLM-5.2](https://huggingface.co/PhalaCloud/GLM-5.2-W4AFP8) | W4A8 · 399.7GB · 잔여 ~80GB⁵ | SGLang |
@@ -117,9 +119,10 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 | 코딩 특화 대형 | [Kimi K2.7 Code](https://huggingface.co/moonshotai/Kimi-K2.7-Code) | Native INT4 · 595.2GB · 경계, 16장 권장 | vLLM/SGLang |
 | KV 여유·안정 운영 | [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B-FP8) | FP8 · 406.2GB | vLLM/SGLang |
 | coding agent·KV 대여유 | [MiniMax-M2.7](https://huggingface.co/MiniMaxAI/MiniMax-M2.7) | FP8 · 230.1GB | SGLang/vLLM |
-| 고동시성 소형 서빙 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B-FP8) | FP8 · GPU당 1 replica × 8 | vLLM |
+| 고동시성 소형 서빙 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | FP8 · GPU당 1 replica × 8 | vLLM |
 
 - ² MiniMax-M3: 428B/활성 23B, 1M context, 네이티브 이미지·비디오 입력. 자사 보고 SWE-bench Pro 59.0.
+- 신규 비교 후보: [GLM-5.3 W4A8 399.7GB, MiniMax-M3.1-Flash 252.4GB, DeepSeek-V4.1-Flash-1214 510.3GB](docs/models-2026-h2.md#구성별-시작점)
 - 최고 성능 한 개 픽·순위: [best-pick 8×H100](docs/best-pick/8xh100.md) · 목적별 결정표: [hardware-matrix §8×H100](docs/hardware-matrix.md#8h100)
 
 ### 16×H100 80GB — 1.28TB, 2노드

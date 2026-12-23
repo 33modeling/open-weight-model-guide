@@ -2,6 +2,16 @@
 
 기존 서버 표의 기준일은 2026-07-20입니다. 로컬 엔진 자료는 2026-12-24에 따로 확인했습니다. 하드웨어는 NVIDIA 공식 사양, 모델은 개발사의 공식 Hugging Face 저장소, 엔진은 공식 문서를 우선했습니다.
 
+## 서버용 신규 모델
+
+2026-12-24에 Hugging Face Hub API로 파일 크기와 공개일을 확인했습니다. 모델별 링크는 [서버용 신규 모델](models-2026-h2.md#모델-목록)에 있습니다.
+
+- 성능: 각 제작사의 모델 카드. Artificial Analysis 수치는 Meta와 Mistral 모델 카드에 인용된 값
+- 실행 명령: [vLLM recipes](https://recipes.vllm.ai/)
+- 하드웨어 지원: [SGLang cookbook](https://docs.sglang.io/llms.txt)
+- 라이선스: 각 Hugging Face 저장소의 라이선스 파일
+- 그 밖의 로컬 도구: [llama.cpp server 인자](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md), [HyperQwen 측정 결과](https://github.com/syv-ai/HyperQwen/blob/main/qwen4/docs/results.md), [Project Maya 라이선스](https://github.com/mw00/project-maya/blob/main/LICENSES.md)
+
 ## 로컬 추론 엔진
 
 [장비별 판정](local-inference.md) · [파일 크기 원장](local-model-files.md) · [실행 절차](serving/local-moe.md)

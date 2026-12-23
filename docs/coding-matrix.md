@@ -2,7 +2,7 @@
 
 이 문서는 일반 대화·멀티모달 종합 순위가 아니라 코드 생성, repository 수정, terminal 작업, tool calling과 장시간 agent loop만을 기준으로 합니다.
 
-> 기준일: 2026-07-20
+> 기준일: 2026-07-20. Qwen3.8-27B 행은 2026-12-24에 갱신했습니다. 8월 이후 공개된 대형 모델은 [서버용 신규 모델](models-2026-h2.md)에서 확인합니다.
 >
 > context 값은 최대 지원 길이가 아니라 첫 배포 시 권장하는 검증 시작점입니다.
 
@@ -23,10 +23,10 @@
 
 | GPU 구성 | 코딩 목표 | 1순위 모델 | 포맷·배치 | 시작 context | 엔진 |
 |---|---|---|---|---:|---|
-| 2×RTX 2080 Ti 11GB | 개인용 코딩 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | [GGUF Q4_K_M 16.8GB](https://huggingface.co/unsloth/Qwen3.6-27B-GGUF), layer split | 8K | llama.cpp |
-| 2×RTX 4090 24GB | 코딩 정확도 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B-FP8) | FP8 30.9GB, PP=2 우선 | 32K | vLLM/SGLang |
+| 2×RTX 2080 Ti 11GB | 개인용 코딩 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | [GGUF UD-Q4_K_M 16.6GB](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF), layer split | 8K | llama.cpp |
+| 2×RTX 4090 24GB | 코딩 정확도 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | FP8 30.9GB, PP=2 우선 | 32K | vLLM/SGLang |
 | 2×RTX 4090 24GB | 빠른 agent loop | [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8) | FP8 37.5GB, PP=2 우선 | 16K~32K | SGLang/vLLM |
-| 2×A100 40GB | 안정적 코딩 | [Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | BF16 55.6GB, TP=2 | 32K | vLLM |
+| 2×A100 40GB | 안정적 코딩 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | BF16 55.6GB, TP=2 | 32K | vLLM |
 | 4×A100 40GB | 최신 coding agent | [MiniMax-M2.7](https://huggingface.co/demon-zombie/MiniMax-M2.7-AWQ-4bit) | 커뮤니티 AWQ W4A16 119.8GB, TP=4 | 16K~32K | vLLM |
 | 4×A100 40GB | 검증된 대형 대안 | [Qwen3-235B-A22B](https://huggingface.co/Qwen/Qwen3-235B-A22B-GPTQ-Int4) | GPTQ INT4 124.5GB, TP=4 | 16K~32K | vLLM |
 | 8×A100 40GB | coding agent 총 처리량 | MiniMax-M2.7 | W4A16 TP=4 replica 2개 | 16K~32K | vLLM |
