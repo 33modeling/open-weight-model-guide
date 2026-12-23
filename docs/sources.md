@@ -158,6 +158,28 @@
 - [llama.cpp HTTP Server](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
   - OpenAI 호환 endpoint, API key, context/parallel, auto-fit와 metrics
 
+## 개인 PC용 MoE 추론 엔진
+
+2026-12-24에 확인했습니다. 속도는 각 프로젝트나 사용자가 보고한 값이며 이 저장소에서 재현하지 않았습니다.
+
+- [Strata GitHub](https://github.com/Niko1221/Strata)
+  - [설치와 요구 사항](https://github.com/Niko1221/Strata/blob/main/docs/INSTALL.md)
+  - [모델별 메모리](https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md)
+  - [작동 방식](https://github.com/Niko1221/Strata/blob/main/docs/HOW_IT_WORKS.md)
+  - [터미널 실행과 도구 연결](https://github.com/Niko1221/Strata/blob/main/docs/TERMINAL_LAUNCH.md)
+  - [사용자 벤치마크](https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md)
+  - [Qwen4-35B-A3B 팩](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+- [Basalt GitHub](https://github.com/jesdga95/basalt)
+  - [지원 플랫폼](https://github.com/jesdga95/basalt/blob/main/docs/platforms.md)
+  - [설치](https://github.com/jesdga95/basalt/blob/main/docs/install.md)
+  - [설정](https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md)
+- [Magnitude GitHub](https://github.com/magnitudedev/magnitude)
+  - [지원 하드웨어](https://docs.magnitude.dev/hardware)
+  - [모델](https://docs.magnitude.dev/models)
+  - [CLI](https://docs.magnitude.dev/reference)
+  - [Claude Code 연결](https://docs.magnitude.dev/integrations/claude-code)
+  - [네트워크 접근](https://docs.magnitude.dev/api/network-access)
+
 ## 체크포인트 크기 측정
 
 Hugging Face Hub API의 현재 `siblings[].size` 중 `.safetensors`와 `.gguf` 파일을 합산했습니다.

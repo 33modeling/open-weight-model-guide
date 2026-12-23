@@ -4,7 +4,7 @@
 
 2×RTX 2080 Ti부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 가능한 오픈웨이트 모델과 양자화 포맷, 추론 엔진을 정리한 실무 가이드입니다.
 
-> 기준일: 2026-07-20 (최근 갱신 2026-08-04)
+> 기준일: 2026-07-20 (최근 갱신 2026-12-24: 개인 PC용 MoE 추론 엔진 추가)
 >
 > 예정: Qwen3.8 오픈웨이트 공개 시 추가 — 준비 문서 [docs/upcoming/qwen3.8.md](docs/upcoming/qwen3.8.md)
 >
@@ -146,6 +146,8 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 | 대형 MoE·반복 prefix·agent workload | **SGLang** | RadixAttention, EP, PD disaggregation, 구조화 출력 |
 | 4090/2080 Ti의 GGUF와 CPU offload | **llama.cpp** | 세밀한 GPU layer split, 낮은 오버헤드, 오래된 GPU 지원 |
 | 가장 간단한 로컬 실행 | **Ollama** | 자동 GPU 선택·분산, 모델 관리가 쉬움 |
+| 개인 PC에서 GPU 메모리보다 큰 MoE 실행 | **[Strata · Magnitude](docs/serving/local-moe.md)** | expert를 GPU·RAM·SSD에 나눠 적재 |
+| RTX 50 시리즈·DGX Spark의 로컬 MoE API | **[Basalt](docs/serving/local-moe.md#basalt)** | Blackwell 전용 kernel |
 
 중요한 예외:
 
@@ -181,6 +183,7 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
   - [llama.cpp](docs/serving/llama-cpp.md)
   - [vLLM](docs/serving/vllm.md)
   - [SGLang](docs/serving/sglang.md)
+  - [Strata · Basalt · Magnitude](docs/serving/local-moe.md): 개인 PC용 MoE 추론 엔진
 - [모델·양자화 카탈로그와 Hugging Face 링크](docs/model-options.md)
 - [최신 uncensored 모델 카탈로그와 실행 스크립트](docs/uncensored-large-models/README.md) — Qwen3.6 27B/35B, 2×RTX 4090, A100/H100와 MiniMax-M3급 클러스터 구성
 - [VRAM 계산법과 Kimi K3 분석](docs/memory-sizing.md)

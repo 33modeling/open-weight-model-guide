@@ -1,6 +1,6 @@
 # vLLM vs SGLang vs Ollama vs llama.cpp
 
-실제 실행 명령은 [서빙 스크립트 인덱스](serving/README.md)와 엔진별 [llama.cpp](serving/llama-cpp.md), [vLLM](serving/vllm.md), [SGLang](serving/sglang.md) 문서를 참고하세요.
+실제 실행 명령은 [서빙 스크립트 인덱스](serving/README.md)와 엔진별 [llama.cpp](serving/llama-cpp.md), [vLLM](serving/vllm.md), [SGLang](serving/sglang.md), [Strata · Basalt · Magnitude](serving/local-moe.md) 문서를 참고하세요.
 
 ## 결론
 
@@ -13,6 +13,8 @@
 | 2×RTX 2080 Ti | llama.cpp | Ollama |
 | 가장 빠른 로컬 설치·모델 교체 | Ollama | llama.cpp |
 | CPU+GPU offload | llama.cpp | Ollama |
+| 개인 PC에서 GPU 메모리보다 큰 MoE | Strata | Magnitude |
+| RTX 50 시리즈·DGX Spark의 로컬 MoE API | Basalt | Strata |
 | 16×H100 multi-node | vLLM 또는 SGLang | workload 벤치마크로 결정 |
 
 ### 2×RTX 4090 세부 선택
@@ -50,6 +52,18 @@ Kimi K3(공식 MXFP4 약 1.56TB)는 이 문서의 GPU 범위(≤16×H100)에는 
 | 4×A100 80GB | 공식 FP8 230.1GB | SGLang 또는 vLLM | MiniMax 공식 지원과 TP=4 recipe |
 
 A100은 FP8 Tensor Core가 없으므로 공식 FP8이 적재되더라도 H100과 같은 속도는 나오지 않습니다. 40GB 구성은 W4A16 community quant 회귀 검증이 필수이고, 80GB 구성은 공식 FP8로 품질을 보존하는 편이 기본값입니다. 코딩 전용 전체 비교는 [코딩 전용 모델 선택표](coding-matrix.md)를 참고하세요.
+
+## 개인 PC용 MoE 엔진
+
+Strata, Basalt, Magnitude는 MoE의 expert를 GPU 밖에도 두어 GPU 메모리보다 큰 모델을 실행합니다. 아래 기능 비교표의 네 엔진과 달리 개인 PC와 소수 사용자를 주 대상으로 합니다.
+
+| 엔진 | 선택할 상황 | 주요 제약 |
+|---|---|---|
+| Strata | 앱이나 터미널에서 메모리에 맞는 모델 팩 실행 | 지원 모델 목록 안에서 선택 |
+| Basalt | RTX 50 시리즈·DGX Spark를 API 서버로 사용 | RTX 40 이하, H100, AMD, Mac 미지원 |
+| Magnitude | 자동 모델 추천, 기존 GGUF 재사용, 여러 에이전트 연결 | 지원 계열의 GGUF만 실행. RTX 30보다 오래된 NVIDIA GPU는 CUDA 경로 미지원 |
+
+설치 명령, 하드웨어별 시작점, 공개 측정값은 [개인 PC용 MoE 추론 엔진](serving/local-moe.md)에 있습니다.
 
 ## 기능 비교
 

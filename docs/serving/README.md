@@ -1,6 +1,6 @@
 # 서빙 스크립트 인덱스
 
-이 문서는 저장소의 GPU별 추천을 실제 OpenAI 호환 API로 띄우기 위한 실행 명령의 출발점입니다. 모든 예시는 추론 전용이며, 기준일은 2026-07-20입니다.
+이 문서는 저장소의 GPU별 추천을 실제 OpenAI 호환 API로 띄우기 위한 실행 명령의 출발점입니다. 모든 예시는 추론 전용이며, 기준일은 2026-07-20입니다. 개인 PC용 MoE 엔진 문서는 2026-12-24 기준입니다.
 
 ## 엔진별 문서
 
@@ -9,6 +9,7 @@
 | llama.cpp | [GGUF·멀티 GPU·독립 복제본 스크립트](llama-cpp.md) | RTX 2080 Ti/4090, CPU offload, GGUF |
 | vLLM | [TP·PP·복제본·multi-node 스크립트](vllm.md) | RTX 4090 FP8, A100/H100 프로덕션 API |
 | SGLang | [Qwen·MiniMax·Kimi·GLM·DeepSeek 스크립트](sglang.md) | 대형 MoE, 반복 prefix, agent/tool calling |
+| Strata · Basalt · Magnitude | [설치·실행·도구 연결](local-moe.md) | 개인 PC에서 GPU 메모리보다 큰 MoE 실행 |
 
 [엔진 선택 가이드](../engine-selection.md)에서 먼저 엔진을 고르고, 아래 표에서 GPU 구성에 맞는 명령으로 이동합니다.
 
@@ -16,6 +17,7 @@
 
 | GPU 구성 | 추천 시작점 | 실행 명령 |
 |---|---|---|
+| 개인 PC, GPU 6~32GB | Qwen4-35B-A3B | [Strata · Basalt · Magnitude](local-moe.md#하드웨어별-시작점) |
 | 2×RTX 2080 Ti 11GB | Qwen3.6-27B GGUF Q4_K_M | [llama.cpp layer split](llama-cpp.md#2x-rtx-2080-ti-qwen36-27b) |
 | 2×RTX 4090 24GB | Qwen3.6-27B/35B-A3B FP8 한 복제본 | [vLLM PP=2](vllm.md#2x-rtx-4090-qwen36), [SGLang PP=2](sglang.md#2x-rtx-4090-qwen36) |
 | 2×RTX 4090 24GB | Qwen3.6 GGUF 두 복제본 | [llama.cpp GPU별 독립 서버](llama-cpp.md#2x-rtx-4090-two-replicas) |
@@ -55,7 +57,7 @@ ulimit -l
 
 ## 공통 API 확인
 
-서버별 기본 포트는 llama.cpp `8080`, vLLM `8000`, SGLang `30000`으로 문서화했습니다.
+서버별 기본 포트는 llama.cpp `8080`, vLLM `8000`, SGLang `30000`, Strata·Basalt `8080`, Magnitude `10100`으로 문서화했습니다.
 
 ```bash
 export BASE_URL=http://127.0.0.1:8000
