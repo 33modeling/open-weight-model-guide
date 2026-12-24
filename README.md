@@ -10,6 +10,8 @@ RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 �
 >
 > **서버용 신규 모델 · 2026-12-24**　[Qwen4, GLM-5.3/5.4, DeepSeek V4.1, MiniMax M3.1, Kimi K3.1, Mistral 5의 크기·실행 명령·라이선스](docs/models-2026-h2.md)
 >
+> **2026-12-25 추가**　[국내 개발 모델](docs/korean-models.md) · [임베딩·리랭커·OCR·음성 모델](docs/companion-models.md) · [RTX PRO 6000·DGX Spark·Mac·Ryzen AI Max](docs/single-box.md)
+>
 > 기존 서버 구성은 2026-07-20 기준이며 2026-08-04까지 일부 갱신했습니다. 기존 Qwen3.6-27B와 Qwen3.8-27B의 [성능 비교](docs/models-2026-h2.md)도 함께 제공합니다.
 >
 > 범위: 추론 중심. 학습·파인튜닝 자원은 [학습 GPU 자원 산정](docs/training-sizing.md)에서 별도로 다룹니다. 구성별로 "지금 뭘 띄울까" 한 개만 고르려면 [구성별 최고 성능 픽](docs/best-pick/README.md)을 봅니다.
@@ -23,6 +25,7 @@ RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 �
 | 1×RTX 4090 24GB | 24GB | PCIe 4.0 | Muse Glimmer 1.5 공식 INT4 |
 | 2×RTX 4090 24GB | 48GB | PCIe 4.0, NVLink 없음 | Muse 1.5 독립 복제본, Q6·Q8 비교 |
 | 1×RTX 5090 32GB | 32GB | PCIe | Basalt Muse 1.5 NVFP4 |
+| [RTX PRO 6000·DGX Spark·Mac·Ryzen AI Max](docs/single-box.md) | 36~512GB | 전용 또는 통합 메모리 | 35B~120B급 MoE, 개인·소규모 서버 |
 | 2×A100 40GB | 80GB | PCIe/NVLink | 32B BF16 또는 70B급 INT4 |
 | 4×A100 40GB | 160GB | HGX/NVSwitch 권장 | 122B~235B INT4 |
 | 6×A100 40GB | 240GB | HGX/NVSwitch | MiniMax-M2.7 W4A16 · 235B/397B INT4는 경계 미달 |
@@ -195,6 +198,9 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 
 ## 문서
 
+- [국내 개발 모델: 한국어 성능·실행·상업 이용 조건](docs/korean-models.md)
+- [임베딩·리랭커·OCR·음성 모델](docs/companion-models.md)
+- [대용량 메모리 PC: RTX PRO 6000·DGX Spark·Mac·Ryzen AI Max](docs/single-box.md)
 - [코딩 전용 GPU × 모델 선택표](docs/coding-matrix.md)
 - [전체 하드웨어 × 모델 가능 조건 매트릭스](docs/hardware-matrix.md)
 - [로컬 추론용 3개 엔진과 4090 한 장·두 장 비교](docs/local-inference.md) · [모델별 파일 용량](docs/local-model-files.md)

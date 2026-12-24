@@ -14,6 +14,7 @@
 - 개인 PC 파일 크기 — `docs/local-model-files.md` · `Strata`, `Magnitude`, `Basalt`
 - 개인 PC 엔진 설치·실행 — `docs/serving/local-moe.md`
 - 2026년 8월 이후 서버용 모델 — `docs/models-2026-h2.md` · `구성별 시작점`, `모델 목록`, `실행 명령`, `라이선스 확인`
+- 국내 개발 모델 — `docs/korean-models.md`. 임베딩·리랭커·OCR·음성 — `docs/companion-models.md`. RTX PRO 6000·DGX Spark·Mac·Ryzen AI Max — `docs/single-box.md`
 - 엔진 비교와 서버 실행 명령 — `docs/engine-selection.md`, `docs/serving/README.md`, `docs/serving/vllm.md`, `docs/serving/sglang.md`, `docs/serving/llama-cpp.md`
 - 구성별 한 개 추천 — `docs/best-pick/`. 학습 자원 — `docs/training-sizing.md`
 - 과거 기록 — `docs/upcoming/qwen3.8.md`. 공개 전 전망이므로 현재 크기나 추천의 근거로 쓰지 않는다.

@@ -2,6 +2,22 @@
 
 기존 서버 표의 기준일은 2026-07-20입니다. 로컬 엔진 자료는 2026-12-24에 따로 확인했습니다. 하드웨어는 NVIDIA 공식 사양, 모델은 개발사의 공식 Hugging Face 저장소, 엔진은 공식 문서를 우선했습니다.
 
+## 국내 개발 모델
+
+2026-12-25에 Hugging Face Hub API로 크기와 공개일을 확인했습니다. 성능, 실행 명령, 라이선스는 [모델 목록](korean-models.md#모델-목록)에 연결된 각 모델 카드와 라이선스 원문을 사용했습니다.
+
+## 임베딩·OCR·음성 모델
+
+- 크기와 언어: [용도별 모델](companion-models.md)에 연결된 각 모델 카드
+- 한국어 검색 비교: [Kanana-2 Embedding](https://huggingface.co/kakaocorp/kanana-2-1.3b-embedding)
+- 실행: [vLLM pooling models](https://docs.vllm.ai/en/latest/models/pooling_models/), [vLLM recipes](https://recipes.vllm.ai/)
+
+## 대용량 메모리 PC
+
+- 사양: [DGX Spark](https://www.nvidia.com/en-us/products/workstations/dgx-spark/), [RTX PRO 6000](https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/), [Mac Studio](https://www.apple.com/mac-studio/specs/), [Ryzen AI Max+ 395](https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html)
+- Ryzen 대역폭은 256-bit LPDDR5x-8000에서 계산: `256 ÷ 8 × 8 = 256GB/s`
+- 속도: [SGLang Qwen4](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen4-35B-A3B), [Strata 사용자 측정](https://github.com/Niko1221/Strata), [Splash](https://github.com/incoai/splash)
+
 ## 서버용 신규 모델
 
 2026-12-24에 Hugging Face Hub API로 파일 크기와 공개일을 확인했습니다. 모델별 링크는 [서버용 신규 모델](models-2026-h2.md#모델-목록)에 있습니다.

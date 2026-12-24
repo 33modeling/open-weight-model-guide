@@ -2,7 +2,7 @@
 
 vLLM과 SGLang으로 서빙할 신규 모델의 파일 크기, GPU 구성, 공식 실행 명령, 라이선스를 정리합니다. 개인 PC의 Strata·Basalt·Magnitude 구성은 [로컬 추론 가이드](local-inference.md)에서 다룹니다.
 
-> 기준일: 2026-12-24
+> 기준일: 2026-12-24 (Hy4.1-flash, INTELLECT-4, Nemotron-Labs Cascade 3은 2026-12-25 추가)
 >
 > 크기는 Hugging Face의 현재 `.safetensors` 또는 `.gguf` 파일 합계(decimal GB)입니다. 벤치마크는 별도 표기가 없으면 제작사 모델 카드의 값이며, 이 저장소에서 재현하지 않았습니다.
 >
@@ -37,8 +37,11 @@ A100은 확인한 신규 모델의 공식 recipe에 없습니다. Qwen3.8-27B는
 | [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | 2026-11 | 26B / 3.4B, 반복 포함 5.4B | 20.2GB | 1M | Apache-2.0 |
 | [Mistral 5 Nano Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) | 2026-12 | 95B / 6.7B | 63.3GB | 1M | Mistral 5 Ecosystem |
 | [Ling-3.2-air](https://huggingface.co/inclusionAI/Ling-3.2-air) | 2026-11 | 124B / 5.5B | 129.3GB | 1M | MIT |
+| [Nemotron-Labs Cascade 3 30B-A3B](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B) | 2026-12 | 30B / 3B | 63.2GB | 1M | OpenMDW 1.1 |
+| [INTELLECT-4](https://huggingface.co/PrimeIntellect/INTELLECT-4) | 2026-12 | 284B / 13B | 296.3GB | 1M | MIT |
 | [ERNIE 5.5 Flash Preview](https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview) | 2026-11 | 280B / 14B | 165.9GB | 1M | Apache-2.0 |
 | [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash) | 2026-08 | 320B / 18B | 328.3GB | 1M | MIT |
+| [Hy4.1-flash](https://huggingface.co/tencent/Hy4.1-flash) | 2026-12 | 220B / 12B, Engram 64B 포함 | BF16 440.5GB | 1M | Tencent Hy |
 | [Hy4-flash](https://huggingface.co/tencent/Hy4-flash) | 2026-11 | 220B / 12B, Engram 64B 포함 | BF16 440.5GB | 1M | Tencent Hy |
 | [MiniMax-M3.1-Flash](https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash) | 2026-10 | 428B / 23B | 252.4GB | 1M | MiniMax Community |
 | [Mistral 5 Flash Preview](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview) | 2026-12 | 422B / 24B | 258.3GB | 1M | Mistral 5 Ecosystem |
@@ -222,6 +225,24 @@ vllm serve deepseek-ai/DeepSeek-V4.1-Flash-1214 \
 
 [공식 recipe](https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash)
 
+### 8×H100: Hy4.1-flash
+
+2026-12-22에 공개된 Hy4-flash의 후속 모델입니다. 이미지는 `vllm/vllm-openai:hy41-flash`입니다.
+
+```bash
+vllm serve tencent/Hy4.1-flash \
+  --dtype bfloat16 \
+  --max-model-len 131072 \
+  --max-num-batched-tokens 8192 \
+  --limit-mm-per-prompt '{"image":1,"video":0}' \
+  --tensor-parallel-size 8 \
+  --reasoning-parser hy_v4 \
+  --tool-call-parser hy_v4 \
+  --speculative-config '{"num_speculative_tokens":7,"method":"dfly"}'
+```
+
+[공식 recipe](https://recipes.vllm.ai/tencent/Hy4.1-flash)
+
 ### 8×H100: GLM-5.3-Flash
 
 ```bash
@@ -268,6 +289,7 @@ GLM-5.4도 SGLang에 2×8 H100 구성이 있으나 2026-12-24 현재 `Not Verifi
 | Qwen3.8-2.4T | 위 사업을 하면서 계열사 포함 연 매출이 5천만 달러를 넘으면 별도 계약 필요. 내부 사용은 예외 |
 | MiniMax-M3.1-Flash | 상업 이용 시 모델 이름 표시와 통지 필요. 연 매출 2천만 달러 초과 제품은 사전 허가 필요 |
 | Mistral 5 Nano·Flash | 모델 API 사업자 또는 연 매출 10억 달러 초과 기업은 별도 계약 필요. 임시 내부 평가는 예외 |
+| Hy4-flash, Hy4.1-flash | 연 매출 5천만 달러를 넘는 모델 API 사업자, 또는 월 사용자 1억 명을 넘는 제품은 별도 계약 필요 |
 | GLM-5.3 | 연 매출 100억 달러를 넘는 모델 API 사업자는 보안 심사 필요 |
 | GLM-5.4 | 연 매출 10억 달러를 넘는 모델 API 사업자는 보안 심사 필요 |
 | Kimi K3.1 Pro | 연 매출 2천만 달러를 넘는 모델 API 사업자는 별도 계약 필요. 월 사용자 1억 명 또는 월 매출 2천만 달러를 넘는 제품은 모델 이름 표시. 내부 사용은 예외 |
