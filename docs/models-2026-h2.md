@@ -14,7 +14,7 @@ vLLM과 SGLang으로 서빙할 신규 모델의 파일 크기, GPU 구성, 공�
 |---|---|---|---|
 | 2×RTX 2080 Ti | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | [GGUF UD-Q4_K_M](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) 16.6GB | llama.cpp layer split |
 | 1×RTX 4090 | [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) | [NVFP4](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4) 17.4GB | vLLM 공식 recipe에 RTX 4090 포함 |
-| 2×RTX 4090 | Muse Glimmer 1.5 NVFP4 복제본 2개 또는 [Qwen3.8-27B FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | GPU당 17.4GB / 전체 30.9GB | 총 처리량은 복제본, FP8 품질은 두 장 분산 |
+| 2×RTX 4090 | Muse Glimmer 1.5 NVFP4 복제본 2개 또는 [Qwen3.8-27B FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | GPU당 17.4GB / 전체 30.9GB | 코딩은 Muse를 GPU별로 배치. Qwen FP8은 한국어 문서 비교용 분산 구성 |
 | 1×H100 | [Qwen4-35B-A3B FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) | 60.2GB | GPU 39.7GB, n-gram 표는 RAM 20.5GB |
 | 1~2×H100 | [Mistral 5 Nano](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) | 63.3GB | 모델 카드는 1장, vLLM recipe는 TP=2 |
 | 8×H100, 모델 하나 | [GLM-5.3 W4A8](https://huggingface.co/PhalaCloud/GLM-5.3-W4AFP8) | 399.7GB | 서드파티 양자화이므로 정확도 확인 필요 |
@@ -62,7 +62,7 @@ Qwen3.8-Flash-Next, Qwen4, DeepSeek V4.1, Hy4는 큰 n-gram(Engram) 표를 사�
 
 ### 27B~35B급
 
-Meta 모델 카드에 실린 비교입니다. `AA`는 Artificial Analysis 평가이며 나머지 항목은 Meta가 보고한 값입니다.
+[Meta 모델 카드](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4/blob/main/README.md)에 실린 `xhigh` 비교입니다. `AA`는 Artificial Analysis 평가이며 나머지 항목은 Meta가 보고한 값입니다.
 
 | 평가 | Muse Glimmer 1.5 | Qwen4-35B-A3B | Qwen3.8-27B | Inkling 2 Mini |
 |---|---:|---:|---:|---:|
@@ -72,7 +72,7 @@ Meta 모델 카드에 실린 비교입니다. `AA`는 Artificial Analysis 평가
 | DeepSWE v1.1 | 74.1 | 63.0 | 49.1 | 48.2 |
 | MMMU Pro | 80 | 76 | 76 | 75 |
 
-Muse Glimmer 1.5가 표의 다섯 항목에서 모두 높습니다. 한국어 품질은 별도로 확인합니다.
+이 다섯 지표에서는 Muse Glimmer 1.5가 앞섭니다. [한국어 문서 평가와 추가 지표](local-inference.md#추천-근거)에서는 결과가 달라집니다. [4090에서 Strata 또는 Magnitude를 쓸 때](local-inference.md#rtx-4090-한-장)는 위 vLLM용 NVFP4와 별개로 공식 INT4 GGUF를 확인합니다.
 
 ### Qwen3.6-27B에서 Qwen3.8-27B로 교체
 

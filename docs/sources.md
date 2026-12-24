@@ -24,6 +24,12 @@
 | Magnitude | [CLI 0.3.51](https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.51) · [Apache-2.0](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/LICENSE) | [장치 요건](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/docs/compatibility.md), [모델 및 보조 파일](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/catalog/models.json), [저장소 리비전](https://github.com/magnitudedev/magnitude/blob/d7b833ee47d3323d20ac434b88d494a4696bc62e/inference/catalog/models.lock.json) |
 | Basalt | [0.11.0](https://github.com/jesdga95/basalt/releases/tag/v0.11.0) · [MIT](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/LICENSE) | [장치 요건](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/README.md#requirements), [팩·입력·GPU 수](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/models/models.json), [GPU 모드와 예외](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/configuration/gpus.md) |
 
+### Muse Glimmer 1.5
+
+- [공식 평가 및 양자화 설명](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4/blob/main/README.md) · [평가 환경](https://research.meta.ai/static/muse-glimmer-1-5-evaluation-methodology) · [Meta GGUF와 라이선스](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa). 개발사가 보고한 평균 정확도 손실은 INT4 2.0%, NVFP4 1.3%다. 이 평균값을 개별 코딩 점수에서 일괄 차감하지 않는다.
+- [한국어 문서 질의응답 독립 비교](https://bric.pe.kr/blog/muse-glimmer-1-5-30b-korean-document-rag-eval)는 299문항과 채점 모델 두 개를 사용했다. 3090과 Ollama의 결과다. [4090 참고 측정](https://blog.velstech.net/muse-glimmer-1-5-cloud-gpu-benchmark)은 llama.cpp와 Unsloth의 별도 조합이다.
+- [Strata 파일 정의](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/glimmer_family.py)와 [배치 계산](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/glimmer_fit.py)을 같은 커밋에서 분리해 확인했다. `plan(24, 64, build="INT4-Q4_K", context=8192, parallel=1, sm_major=8, gpus=1)`에서 출발해 카드 수와 팩만 바꿔 [배치 표](local-inference.md#rtx-4090-두-장)를 검산했다. 실제 GPU에 모델을 올리거나 추론한 결과는 없다.
+
 ### Qwen3.8과 Qwen4
 
 | 원본 모델 카드 | 구조 | 원본 사용 조건 | 확인한 배포 예시 |
@@ -37,7 +43,7 @@
 ### 파일 합산과 판정 재현
 
 - Hugging Face의 `/api/models/{owner}/{repo}/revision/{sha}?blobs=true`에서 해당 파일의 `siblings[].size`를 가져와 바이트로 합산한 후 10⁹으로 나눈다. 링크의 `tree/{sha}`가 산정에 쓴 버전이다. 파일 크기 표는 소수 둘째 자리까지 표시한다. 표시값끼리 더하면 반올림 차이가 생길 수 있다.
-- Strata는 모델별 대표 팩 32개 조합을 골랐다. 본체, 필수 조회 표, 선택 보조 파일을 행마다 구분한다. Magnitude는 카탈로그의 18개 모델과 55개 양자화에 대해 잠긴 리비전의 모든 분할 조각과 공유 파일을 한 번씩 합산한다. 별도 초안과 비전 파일은 각각 더한다. Basalt는 14개 항목의 기성 파일 26개를 확인했고 직접 변환이 필요한 GLM은 크기를 미확인으로 표시한다.
+- Strata는 모델별 대표 팩 35개 조합을 골랐다. 본체, 필수 조회 표, 선택 보조 파일을 행마다 구분한다. Magnitude는 카탈로그의 18개 모델과 55개 양자화에 대해 잠긴 리비전의 모든 분할 조각과 공유 파일을 한 번씩 합산한다. 별도 초안과 비전 파일은 각각 더한다. Basalt는 14개 항목의 기성 파일 26개를 확인했고 직접 변환이 필요한 GLM은 크기를 미확인으로 표시한다.
 - 비교표의 24종은 동일 모델의 양자화와 공급자를 한 행으로 묶은 수다. 날짜가 다른 DeepSeek는 한 행 안에서 구분한다. 모델명에 ‘Small’이 들어가도 규모는 실제 파라미터 수로 확인한다.
 - [공개 속도](local-inference.md#공개-속도와-해석)는 엔진 개발자와 사용자 측정이다. 교차 검증 전 참고치이며 기존 코딩·서버 순위에는 반영하지 않았다.
 

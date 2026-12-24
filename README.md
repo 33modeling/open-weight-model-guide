@@ -6,11 +6,11 @@ RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 �
 
 > **로컬 추론 가이드 · 2026-12-24**　[Strata · Basalt · Magnitude 모델 24종 비교](docs/local-inference.md) · [양자화별 파일 크기](docs/local-model-files.md) · [실행과 속도 측정](docs/serving/local-moe.md)
 >
-> RTX 4090 한 장은 Qwen4 Compact 또는 Qwen3.8-27B Q4, 두 장은 27B Q6 또는 Mistral 5 Nano IQ2부터 검토합니다. 대형 MoE는 RAM과 SSD도 확인합니다. Basalt에는 지원되는 Blackwell 주 GPU가 필요합니다.
+> **코딩·에이전트 작업은 [Muse Glimmer 1.5 30B](docs/local-inference.md#추천-근거)부터 비교합니다.** RTX 4090 한 장에는 공식 INT4, 두 장에는 독립 작업용 INT4 복제본 두 개를 우선합니다. 한국어 문서 질의응답에서는 Qwen3.8-27B와 유의한 정확도 차이가 확인되지 않았습니다. Basalt는 Blackwell 주 GPU가 필요합니다.
 >
 > **서버용 신규 모델 · 2026-12-24**　[Qwen4, GLM-5.3/5.4, DeepSeek V4.1, MiniMax M3.1, Kimi K3.1, Mistral 5의 크기·실행 명령·라이선스](docs/models-2026-h2.md)
 >
-> 기존 서버 구성은 2026-07-20 기준이며 2026-08-04까지 일부 갱신했습니다. Qwen3.6-27B 추천은 2026-12-24에 파일 크기가 거의 같은 Qwen3.8-27B로 바꿨습니다.
+> 기존 서버 구성은 2026-07-20 기준이며 2026-08-04까지 일부 갱신했습니다. 기존 Qwen3.6-27B와 Qwen3.8-27B의 [성능 비교](docs/models-2026-h2.md)도 함께 제공합니다.
 >
 > 범위: 추론 중심. 학습·파인튜닝 자원은 [학습 GPU 자원 산정](docs/training-sizing.md)에서 별도로 다룹니다. 구성별로 "지금 뭘 띄울까" 한 개만 고르려면 [구성별 최고 성능 픽](docs/best-pick/README.md)을 봅니다.
 
@@ -18,11 +18,11 @@ RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 �
 
 | GPU 구성 | 명목 VRAM | 주 연결 방식 | 권장 용도 |
 |---|---:|---|---|
-| 1×RTX 3050 6GB | 6GB | PCIe | LFM3 1.7B, Qwen3.5 4B |
+| 1×RTX 3050 6GB | 6GB | PCIe | 품질 우선 추천 보류, 적재 시험만 |
 | 2×RTX 2080 Ti 11GB | 22GB | PCIe, 선택적 NVLink bridge | GGUF 로컬 추론 |
-| 1×RTX 4090 24GB | 24GB | PCIe 4.0 | 27B 밀집, 35B MoE, RAM 혼합 |
-| 2×RTX 4090 24GB | 48GB | PCIe 4.0, NVLink 없음 | Q6 분할, 독립 서버 2개, 대형 MoE |
-| 1×RTX 5090 32GB | 32GB | PCIe | Basalt NVFP4, Gemma 4, Qwen3.8 |
+| 1×RTX 4090 24GB | 24GB | PCIe 4.0 | Muse Glimmer 1.5 공식 INT4 |
+| 2×RTX 4090 24GB | 48GB | PCIe 4.0, NVLink 없음 | Muse 1.5 독립 복제본, Q6·Q8 비교 |
+| 1×RTX 5090 32GB | 32GB | PCIe | Basalt Muse 1.5 NVFP4 |
 | 2×A100 40GB | 80GB | PCIe/NVLink | 32B BF16 또는 70B급 INT4 |
 | 4×A100 40GB | 160GB | HGX/NVSwitch 권장 | 122B~235B INT4 |
 | 6×A100 40GB | 240GB | HGX/NVSwitch | MiniMax-M2.7 W4A16 · 235B/397B INT4는 경계 미달 |
@@ -55,20 +55,19 @@ A100은 40GB와 80GB SKU 결과가 완전히 다르므로 별도로 계산했습
 
 | 장비 | 시작 모델 | 확인할 항목 |
 |---|---|---|
-| [RTX 3050 6GB](docs/local-inference.md#rtx-3050-6gb와-ram-64gb) | Magnitude LFM3 Q4, Qwen3.5 4B Q4 | 유휴 VRAM과 보조 모델 |
-| [RTX 4090 24GB](docs/local-inference.md#rtx-4090-한-장) | Strata Qwen4 Compact, Magnitude Qwen3.8-27B Q4 | PLE 위치와 컨텍스트 |
-| [RTX 5090 32GB](docs/serving/local-moe.md#basalt) | Basalt Qwen3.8-27B NVFP4, Gemma 4 26B-A4B | SM 12.0, cuBLAS, 모델별 입력 |
+| [RTX 3050 6GB](docs/local-inference.md#rtx-3050-6gb와-ram-64gb) | 추천 보류 | 6GB에서 Muse급 품질과 지연을 동시에 만족하는 근거 부족 |
+| [RTX 4090 24GB](docs/local-inference.md#rtx-4090-한-장) | Muse Glimmer 1.5 INT4-Q4_K | Strata 19.39GB, Magnitude 19.23GB의 파일 구성과 KV 여유 |
+| [RTX 5090 32GB](docs/serving/local-moe.md#basalt) | Basalt Muse Glimmer 1.5 NVFP4 | SM 12.0, cuBLAS, 모델별 입력 |
 
 ### 2×RTX 4090 24GB — 48GB
 
 | 목표 | 모델 | 포맷 · 가중치 | 엔진 |
 |---|---|---|---|
-| [더 높은 정밀도](docs/local-inference.md#rtx-4090-두-장) | Qwen3.8-27B | GGUF Q6 · 본체 25.30GB | Magnitude |
-| [대형 MoE](docs/local-inference.md#대형-모델의-ram과-ssd-계산) | Qwen3.8-Flash-Next | IQ3_S · 디스크 83.62GB, RAM 병용 | Strata |
-| 코딩·추론 품질 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | FP8 · 30.9GB · TP=2 | vLLM/SGLang |
-| 최대 총 처리량 | [Qwen3.6-35B-A3B](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF) | GGUF Q3 · GPU당 1 replica | llama.cpp |
+| [코딩·병렬 작업](docs/local-inference.md#rtx-4090-두-장) | Muse Glimmer 1.5 30B | INT4-Q4_K · 카드당 한 복제본 | 카드별 독립 서버 |
+| [정밀도 검증](docs/local-model-files.md#strata) | 같은 Muse 1.5 | Q6 본체 26.25GB 또는 Q8 본체 29.61GB 분할 | Strata |
+| [한국어 문서 질의응답 비교](docs/local-inference.md#추천-근거) | Qwen3.8-27B | GGUF Q4 · 본체 17.56GB | Magnitude |
 
-- 세부 선택: [27B Dense vs 35B-A3B 결정표](docs/hardware-matrix.md#qwen36-27b-dense-vs-35b-a3b-결정표)
+- 기존 Qwen 구성이 필요하면 [27B Dense vs 35B-A3B 결정표](docs/hardware-matrix.md#qwen36-27b-dense-vs-35b-a3b-결정표)를 참고합니다.
 
 ### A100 40GB (2·4·6·8장)
 

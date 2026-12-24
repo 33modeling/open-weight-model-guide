@@ -6,10 +6,13 @@
 
 ## Strata
 
-[모델 목록](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/README.md#models)에서 10종의 대표 팩과 보조 파일을 32개 조합으로 정리했다. 한 모델에 여러 공급자가 있으면 대표 배포본을 골랐다. 같은 행의 링크는 확인한 파일 목록으로 연결된다. ‘더한 파일’ 열에 적힌 조합만 합산했다. 설정과 버전에 따라 실제 내려받는 파일은 달라진다.
+[모델 목록](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/README.md#models)에서 10종의 대표 팩과 보조 파일을 35개 조합으로 정리했다. 한 모델에 여러 공급자가 있으면 대표 배포본을 골랐다. 같은 행의 링크는 확인한 파일 목록으로 연결된다. ‘더한 파일’ 열에 적힌 조합만 합산했다. 설정과 버전에 따라 실제 내려받는 파일은 달라진다.
 
 | 모델과 파일 목록 | 본체 포맷 | 본체 GB | 더한 파일 | 합계 GB |
 |---|---|---:|---|---:|
+| [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa) | `INT4-Q4_K` | 15.69 | [비전 Q8 + DFlash-2 Q4](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/50d3ef7c9a9df569ab7ada95cb9bd816bb9279e1) | 19.39 |
+| [Muse Glimmer 1.5 30B](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/tree/3fd47b689ebdc2e160b537717cae869a85e1811a) | `UD-Q6_K_XL` | 26.25 | [비전 Q8 + DFlash-2 Q4](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/50d3ef7c9a9df569ab7ada95cb9bd816bb9279e1) | 29.95 |
+| [Muse Glimmer 1.5 30B](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/tree/3fd47b689ebdc2e160b537717cae869a85e1811a) | `Q8_0` | 29.61 | [비전 Q8 + DFlash-2 Q4](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/50d3ef7c9a9df569ab7ada95cb9bd816bb9279e1) | 33.31 |
 | [Muse Glimmer 1.5 30B](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/tree/910b6e20c9764098ef08b708df2e2be98a3c8394) | `IQ2_XS` | 10.99 | 비전 Q8 | 13.04 |
 | [Inkling 2 Mini](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/5623ceb47d7a01db827460ce1c23e7818a75661b) | `SQ-10` | 10.47 | 비전 v2 | 11.11 |
 | [Inkling 2 Mini](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/5623ceb47d7a01db827460ce1c23e7818a75661b) | `SQ-15` | 14.35 | 비전 v2 | 14.98 |
@@ -43,6 +46,7 @@
 | [DeepSeek V4.1 Flash 1214](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF/tree/02631ea947c2548e52b520d72a8fe63d43804bf5) | `IQ1_M` | 121.04 | Engram IQ4_NL + DSpark + 비전 Q8 | 240.66 |
 | [DeepSeek V4.1 Flash 1214](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF/tree/02631ea947c2548e52b520d72a8fe63d43804bf5) | `IQ2_XXS` | 138.81 | Engram IQ4_NL + DSpark + 비전 Q8 | 258.43 |
 
+- **Muse Glimmer 1.5**는 [Strata의 파일 조합](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/glimmer_family.py#L132-L169)을 따른다. 공식 INT4 본체는 Magnitude와 같지만 Strata가 지정한 비전 Q8과 DFlash-2 Q4의 합은 약 3.70GB다. 비전과 초안을 함께 쓸 때 Strata는 19.39GB, Magnitude는 19.23GB다. 아래 `muse-glimmer-30b`는 구버전이므로 1.5의 Q6·Q8 계산에 쓰지 않는다.
 - **Qwen4**의 [다운로드 이름 매핑](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/qwen4_family.py)에서 Compact·Balanced의 새 파일은 `-v3`이다. 이전 버전의 11.49·22.64 GB와 구분한다. [배치 계산](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/qwen4_fit.py)에 따르면 별도 GPU에서 PLE 조회 표는 주로 시스템 RAM에 놓인다. 다른 초안 모델을 선택하면 MTP 대신 해당 파일을 계산한다.
 - **Flash-Next**의 [모델 가이드](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/MODELS.md)는 첫 실행 시 초안 생성층 등에 약 6 GB, 이미지 기능에 약 1 GB의 추가 공간을 안내한다. [별도 MTP 파일](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/f5d175de2cf7f720d45d6064019a81fcf056e986)은 선택한 버전에 따라 다르다. 표에서 이미 합한 두 번째 조각은 다시 더하지 않는다.
 - **DeepSeek**는 [구형 경로 종료 안내](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/DEEPSEEK41.md)와 [1214용 공개 설정](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/data/dsv41-sources.json)이 공존한다. [1214 모델 정의](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/dsv41_family.py)와 [메모리 계산](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/dsv41_fit.py)을 기준으로 삼았다. 다른 날짜의 가중치나 다른 엔진의 Engram 파일을 혼합하지 않는다.

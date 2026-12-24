@@ -2,7 +2,7 @@
 
 2026년 8월 이후 공개된 서버용 모델은 [서버용 신규 모델](models-2026-h2.md)에 따로 정리했으며 아래 순위에는 반영하지 않았습니다.
 
-기존 표는 2026-07-19 기준입니다. Qwen3.8과 Qwen4의 로컬 팩은 2026-12-24 기준이며 [전체 24종의 파일 크기와 합산 조건](local-model-files.md)을 따로 정리했습니다. 저장소 전체 history 용량이 아니라 현재 체크포인트 파일을 기준으로 했습니다.
+기존 표는 2026-07-19 기준입니다. Muse Glimmer 1.5, Qwen3.8과 Qwen4의 로컬 팩은 2026-12-24 기준이며 [전체 24종의 파일 크기와 합산 조건](local-model-files.md)을 따로 정리했습니다. 저장소 전체 history 용량이 아니라 현재 체크포인트 파일을 기준으로 했습니다.
 
 > Uncensored, abliterated 파생 모델은 [최신 uncensored 모델 전용 카탈로그](uncensored-large-models/README.md)에서 별도로 다룹니다. Qwen3.6 27B/35B의 2×RTX 4090 실행부터 A100/H100와 MiniMax-M3급 클러스터까지 현재 모델 카드 기준으로 분리했습니다.
 
@@ -12,6 +12,7 @@
 |---|---|---:|---|---|
 | gpt-oss-20b | MXFP4 | 공식 runtime 16GB 이내 | GPU 16GB+ | [공식](https://huggingface.co/openai/gpt-oss-20b) |
 | Qwen4-35B-A3B | Strata Compact-v3 | 본체 15.26GB | 1×4090 + RAM | [팩](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/7075570aadec5c33168c9295521d032bc2b83c48) |
+| Muse Glimmer 1.5 30B | 공식 GGUF INT4-Q4_K | 본체 15.69GB | [1×4090](local-inference.md#rtx-4090-한-장) | [Meta](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa) |
 | Qwen3.6-27B | GGUF Q4_K_M | 16.8GB | 2×2080 Ti 또는 1×4090 | [공식](https://huggingface.co/Qwen/Qwen3.6-27B) · [GGUF](https://huggingface.co/unsloth/Qwen3.6-27B-GGUF) |
 | Qwen3.8-27B | Magnitude GGUF UD-Q4_K_XL | 본체 17.56GB | 1×4090 | [GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4ca720788d1e01f1bff70c033e0d0028fd02e502) |
 | Gemma 3 27B | QAT Q4_0 GGUF | 18.1GB | 2×2080 Ti 또는 1×4090 | [QAT GGUF](https://huggingface.co/google/gemma-3-27b-it-qat-q4_0-gguf) |

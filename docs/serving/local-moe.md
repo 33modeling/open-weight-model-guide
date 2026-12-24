@@ -98,14 +98,15 @@ Strata의 Qwen4-35B-A3B 팩은 개발자 안내상 6GiB GPU 또는 16GiB Mac부�
 | Balanced-v3 | 24.87GB | 37.81GB | 24GiB에서 RAM 사용량 확인 |
 | Ultra | 28.08GB | 41.01GB | 32GiB에서 PLE와 KV 공간 확인 |
 
-| PC | 먼저 시도할 구성 |
+[품질 비교와 선정 이유](../local-inference.md#추천-근거)를 기준으로 코딩과 에이전트 작업은 다음과 같이 시작합니다. 위 Qwen4 표는 각 팩의 적재 조건입니다.
+
+| PC | 품질 우선 구성 |
 |---|---|
-| RTX 3050 6GB, RAM 64GB급 | Magnitude LFM3 Q4, Qwen3.5 4B Q4부터 시작. Strata Qwen4 Compact는 RAM 병용 실험 |
-| RTX 3060 12GB, RAM 64GB | Strata + Qwen4-35B-A3B Compact 또는 Qwen3.8-Flash-Next Q2_0 |
-| RTX 4090 24GB | Strata Qwen4 Compact 또는 Magnitude Qwen3.8-27B Q4 |
-| RTX 4090 두 장 | Magnitude 27B Q6, Mistral 5 Nano IQ2 또는 Strata Flash-Next 분할 |
-| RTX 50 시리즈 | Basalt와 Strata를 같은 프롬프트로 비교 |
-| 모델 전체가 GPU 메모리에 들어감 | [llama.cpp](llama-cpp.md)·[vLLM](vllm.md)도 함께 비교 |
+| RTX 3050 6GB, RTX 3060 12GB | 공식 Muse INT4 본체도 전부 담기 어려움. 지연과 작업 성공률을 검증하기 전에는 추천 보류 |
+| RTX 4090 24GB | Muse Glimmer 1.5 공식 INT4-Q4_K. Strata와 Magnitude의 자동 선택 결과를 확인 |
+| RTX 4090 두 장 | 두 작업이면 카드별 Muse INT4 한 개. 같은 작업의 품질 비교에는 Strata Q6·Q8 분할 시험 |
+| RTX 5090 32GB | Basalt의 Muse Glimmer 1.5 NVFP4 |
+| 모델 전체가 GPU 메모리에 들어감 | [llama.cpp](llama-cpp.md)·[vLLM](vllm.md)도 동일한 과제로 비교 |
 
 Qwen3.8-Flash-Next는 RAM에 expert 크기와 약 10GB의 여유가 필요합니다. Q2_0의 expert는 34GB, IQ3_S는 50GB입니다.
 
@@ -119,7 +120,7 @@ Qwen3.8-Flash-Next는 RAM에 expert 크기와 약 10GB의 여유가 필요합니
 | 위와 같은 PC | Ultra, Loop 켬 | 40~43 tok/s | 1,070 tok/s |
 | [RTX 5070 12GB, 126GB](https://github.com/Niko1221/Strata/tree/main/docs/bench-results/2026-12-06-community-rtx-5070-12gb-qwen4-ultra-loop) | 서드파티 Ultra, Loop 켬 | 21 tok/s | 728 tok/s |
 
-RTX 5070 구성은 권장 팩인 Compact보다 큰 Ultra를 사용했습니다. 6GB GPU의 측정값은 확인하지 못했습니다. Magnitude의 속도는 [공식 벤치마크](https://magnitude.dev/benchmarks)에 있으나 다른 엔진과 같은 조건으로 재검증하지 않았습니다.
+RTX 5070 구성은 Compact보다 큰 Ultra를 사용했습니다. 6GB GPU의 측정값은 확인하지 못했습니다. Magnitude의 속도는 [공식 벤치마크](https://magnitude.dev/benchmarks)에 있으나 다른 엔진과 같은 조건으로 재검증하지 않았습니다.
 
 ## Strata
 
@@ -146,10 +147,10 @@ CUDA 13 패키지에는 NVIDIA driver 580 이상이 필요합니다. CPU는 AVX2
 strata launch
 
 # 내려받을 파일과 필요한 메모리만 확인
-strata launch --family qwen4-35b-a3b --model Compact --plan
+strata launch --family glimmer --model INT4-Q4_K --plan
 
 # 실행 후 터미널로 복귀
-strata launch --family qwen4-35b-a3b --model Compact --yes --no-tui
+strata launch --family glimmer --model INT4-Q4_K --yes --no-tui
 
 strata launch --status
 strata launch --stop
@@ -161,15 +162,17 @@ strata launch --stop
 
 [설치](https://github.com/Niko1221/Strata/releases/tag/v0.2.40) · [실행 옵션](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/TERMINAL_LAUNCH.md) · [여러 GPU](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/MULTI_GPU.md) · [팩별 RAM](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/docs/MODELS.md)
 
-우선 `--plan`으로 모델·GPU·컨텍스트와 추가 다운로드를 확인합니다. 세 줄은 서로 다른 장비의 예시입니다. 두 번째 GPU가 없는 PC에서는 마지막 줄을 실행하지 않습니다.
+[Muse의 모델 정의](https://github.com/Niko1221/Strata/blob/112694e6c55b9e6c5e336adc613824d309e39396/terminal/strata_control/glimmer_family.py)에서 공식 4비트 팩 이름은 `INT4-Q4_K`입니다. `--plan`으로 팩, 카드, 컨텍스트, 추가 파일을 확인합니다. 4090 한 장이면 첫 줄만 실행합니다.
 
 ```bash
-strata launch --plan --family qwen4-35b-a3b --model Compact --gpu 0 --context 8192 --parallel 1
-strata launch --plan --family qwen --model q2_0 --gpu 0 --context 8192 --parallel 1
-strata launch --plan --family qwen --model iq2_xs --gpu 0,1 --context 32768 --parallel 1
+strata launch --plan --family glimmer --model INT4-Q4_K --gpu 0 --context 8192 --parallel 1
+strata launch --plan --family glimmer --model UD-Q6_K_XL --gpu 0,1 --context 8192 --parallel 1
+strata launch --plan --family glimmer --model Q8_0 --gpu 0,1 --context 8192 --parallel 1
 ```
 
-- `qwen`은 이 CLI에서 Qwen3.8-Flash-Next를 선택합니다. 27B와 구별합니다. Qwen4의 `Compact`가 실제로 가리키는 파일명과 PLE 정밀도도 확인합니다.
+두 장에 한 모델을 분할하는 예시입니다. 두 작업을 독립 처리하려면 각 서버가 보는 GPU를 한 장씩 제한하고 포트와 실행 설정을 분리합니다. 서버가 같은 설정을 공유한다면 [서버별 독립 인스턴스](llama-cpp.md#2x-rtx-4090-two-replicas) 방식의 GPU·포트 분리 원칙을 참고합니다.
+
+- 다른 모델을 대조할 때 `qwen`은 이 CLI에서 Qwen3.8-Flash-Next를 선택합니다. 27B와 구별합니다. Qwen4의 `Compact`가 실제로 가리키는 파일명과 PLE 정밀도도 확인합니다.
 - 계획이 적합하면 해당 한 줄에서 `--plan`을 빼고 대화식으로 확인합니다. 자동 다운로드 전에 경로·용량·모델 라이선스를 확인합니다. 기동 후 로그에서 배정된 주소와 카드별 층, RAM 및 SSD 사용을 읽습니다.
 - 두 장이면 `strata launch --gpu 0,1`에서 Main과 Helper를 선택할 수 있습니다. `--gpu-roles 1=main,0=helper`로 역할을 지정할 수 있습니다. 소스 트리의 `setup.sh --gpus`와 CLI의 `launch --gpu`는 철자가 다릅니다. 모델별로 분할 허용 범위가 다르므로 계획이 거절되면 한 장과 RAM 조합을 다시 계산합니다.
 - 큰 팩이 SSD에서 전문가를 계속 읽으면 작은 팩으로 바꿔 봅니다. 이미지 입력이 필요 없으면 `--vision off`로 비교합니다. 동시 요청을 늘리기 전에 한 요청이 차지하는 최대 KV 공간을 잽니다.
@@ -198,6 +201,8 @@ strata connect opencode --check
 - GPU에 들어가지 않는 expert를 담을 RAM
 
 ### 설치와 실행
+
+RTX 5090의 [Muse 1.5 사용법](https://github.com/jesdga95/basalt/blob/f3718cabeb3e9687ef8a1c4759c1b8da9dcf0261/docs/models/museglimmer.md)과 [팩 목록](../local-model-files.md#basalt)에서 `Muse-Glimmer-1.5-30B-NVFP4.basalt`를 확인합니다. 아래 Qwen4 구성은 공식 빠른 시작 예시입니다. Muse에는 모델별 KV·컨텍스트 설정을 적용합니다.
 
 [최신 릴리스](https://github.com/jesdga95/basalt/releases/latest)의 압축을 풀고 [uv](https://docs.astral.sh/uv/getting-started/installation/)를 설치합니다.
 
@@ -288,16 +293,16 @@ magnitude hardware
 magnitude devices list
 magnitude memory show
 magnitude models recommend --limit 25
-magnitude models search "Qwen3.8"
-magnitude models show qwen3.8-27b
-magnitude models show unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL
+magnitude models search "Muse Glimmer 1.5"
+magnitude models show muse-glimmer-1.5-30b
+magnitude models show meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K
 ```
 
 1. `models show`가 보고한 배치와 사용 가능 컨텍스트를 읽습니다. 한 장에서 검사할 때는 `magnitude devices set 0`, 두 장을 허용할 때는 `magnitude devices set 0 1`로 선택한 뒤 같은 `show`를 비교합니다. 번호는 `devices list`를 따릅니다. 두 장을 허용해도 엔진이 유리하다고 판단하면 한 장만 쓸 수 있습니다.
-2. 4090 한 장에서 위 Q4가 적합할 때만 아래 파일을 받습니다. 3050에서는 `lfm3-1.7b`부터 확인합니다. `--force`로 부적합 경고를 넘기지 않습니다.
+2. 4090 한 장에서 위 Q4가 적합할 때만 아래 파일을 받습니다. 선택한 파일이 `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`인지 확인합니다. `--force`로 부적합 경고를 넘기지 않습니다.
 
    ```bash
-   magnitude models pull unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL
+   magnitude models pull meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K
    magnitude models list --all
    ```
 

@@ -10,22 +10,22 @@
 
 ## 로컬 코딩 비교 후보
 
-2026-12-24 기준으로 [Strata·Magnitude·Basalt](local-inference.md)를 쓰는 경우에는 아래 조합을 비교합니다. 실제 저장소에서 동일한 버그 수정과 테스트를 수행하기 전에는 기존 순위를 바꾸지 않습니다.
+공개된 [DeepSWE와 Terminal-Bench 비교](local-inference.md#추천-근거)를 기준으로 4090에서 **Muse Glimmer 1.5 30B**를 우선합니다. 품질 비교는 같은 이슈·저장소·테스트를 주고 제한 시간 안에 해결한 건수로 합니다. 실패한 실행과 시간 초과도 분모에 포함합니다.
 
-| 환경 | 비교할 모델 | 검증할 작업 |
+| 환경 | 품질 우선 선택 | 실제로 확인할 항목 |
 |---|---|---|
-| 3050 6GB | LFM3 1.7B, Qwen3.5 4B | 짧은 함수 작성, JSON 도구 인자 형식 |
-| 4090 한 장 | Qwen4 Compact, Qwen3.8-27B Q4 | 같은 테스트 실패를 제시하고 수정 성공률과 첫 응답 지연 측정 |
-| 4090 두 장 | Qwen3.8-27B Q6, Mistral 5 Nano IQ2, Flash-Next IQ3 | 긴 코드 입력과 병렬 리뷰에서 통과한 테스트 수, 총 완료 시간 비교 |
-| 5090 한 장 | Basalt Qwen3.8-27B NVFP4, Muse Glimmer 1.5 | 동일 입력과 도구 스키마에서 유효한 호출 비율 측정 |
+| 3050 6GB | 추천 보류 | 저비트·RAM 병용에서 같은 수준의 수정 성공률과 허용 지연을 확인한 자료가 부족함 |
+| 4090 한 장 | Strata 또는 Magnitude에서 Muse 1.5 공식 INT4 | 처음 통과한 패치까지의 시간, 회귀 테스트 통과율 |
+| 4090 두 장 | Muse 1.5 INT4 두 복제본 | 독립 작업 두 개를 병렬 처리할 때 총 완료 시간. Q6·Q8 분할은 별도 정확도 시험 |
+| 5090 한 장 | Basalt Muse 1.5 NVFP4 | 동일한 도구 스키마, 호출 성공률, 결과 코드의 통과율 |
 
 ## 구성별 코딩 1순위
 
 | GPU 구성 | 코딩 목표 | 1순위 모델 | 포맷·배치 | 시작 context | 엔진 |
 |---|---|---|---|---:|---|
 | 2×RTX 2080 Ti 11GB | 개인용 코딩 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | [GGUF UD-Q4_K_M 16.6GB](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF), layer split | 8K | llama.cpp |
-| 2×RTX 4090 24GB | 코딩 정확도 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | FP8 30.9GB, PP=2 우선 | 32K | vLLM/SGLang |
-| 2×RTX 4090 24GB | 빠른 agent loop | [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8) | FP8 37.5GB, PP=2 우선 | 16K~32K | SGLang/vLLM |
+| 1×RTX 4090 24GB | 코딩 정확도 | [Muse Glimmer 1.5 30B](local-inference.md#rtx-4090-한-장) | Meta INT4-Q4_K | 8K | Strata |
+| 2×RTX 4090 24GB | 동시 작업 | [Muse Glimmer 1.5 30B](local-inference.md#rtx-4090-두-장) | INT4-Q4_K, GPU당 한 복제본 | 8K부터 | 독립 서버 두 개 |
 | 2×A100 40GB | 안정적 코딩 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | BF16 55.6GB, TP=2 | 32K | vLLM |
 | 4×A100 40GB | 최신 coding agent | [MiniMax-M2.7](https://huggingface.co/demon-zombie/MiniMax-M2.7-AWQ-4bit) | 커뮤니티 AWQ W4A16 119.8GB, TP=4 | 16K~32K | vLLM |
 | 4×A100 40GB | 검증된 대형 대안 | [Qwen3-235B-A22B](https://huggingface.co/Qwen/Qwen3-235B-A22B-GPTQ-Int4) | GPTQ INT4 124.5GB, TP=4 | 16K~32K | vLLM |

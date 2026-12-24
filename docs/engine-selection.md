@@ -25,10 +25,11 @@
 
 | 목표 | 모델·배치 | 1순위 엔진 | 이유 |
 |---|---|---|---|
-| 27B FP8 품질 우선 단일 replica | PP=2 우선 | vLLM | OpenAI API, continuous batching, KV 관찰 |
+| [코딩 정확도 기준](local-inference.md#추천-근거) | Muse Glimmer 1.5 INT4, 한 작업당 GPU 한 장 | Strata 또는 Magnitude | 공개 코딩 평가 우세, 두 독립 작업은 서버 분리 |
+| Qwen 계열 27B FP8 단일 replica | PP=2 우선 | vLLM | OpenAI API, continuous batching, KV 관찰 |
 | 35B-A3B FP8 agent loop | PP=2 우선 | SGLang 또는 vLLM | prefix cache·구조화 출력과 실제 지연시간 비교 |
-| 35B-A3B Q3 최대 처리량 | GPU당 독립 replica | llama.cpp | GPU 간 PCIe 통신 제거 |
-| 27B Q4 품질 우선 2 replicas | GPU당 독립 replica | llama.cpp | GPU 지정과 context 제어가 명확 |
+| Qwen 35B-A3B Q3 처리량 시험 | GPU당 독립 replica | llama.cpp | GPU 간 PCIe 통신 제거 |
+| Qwen 27B Q4 복제 사례 | GPU당 독립 replica | llama.cpp | GPU 지정과 context 제어가 명확 |
 | [27B Q6 또는 대형 MoE](local-inference.md#rtx-4090-두-장) | 한 PC에서 분할 | Magnitude 또는 Strata | GGUF 배치 또는 전용 팩의 RAM·SSD 사용량 확인 |
 | 개인용 한 줄 실행 | 한 GPU 또는 자동 분산 | Ollama | 설치·모델 관리가 가장 간단 |
 
