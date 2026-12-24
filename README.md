@@ -16,6 +16,34 @@ RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 �
 >
 > 범위: 추론 중심. 학습·파인튜닝 자원은 [학습 GPU 자원 산정](docs/training-sizing.md)에서 별도로 다룹니다. 구성별로 "지금 뭘 띄울까" 한 개만 고르려면 [구성별 최고 성능 픽](docs/best-pick/README.md)을 봅니다.
 
+<!-- code-structure:begin -->
+## 저장소 구조
+
+![open-weight-model-guide · 저장소 구조](./docs/code-structure.svg)
+
+[원본 SVG](./docs/code-structure.svg) · [분석 기준 `b4e7e73638`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a)
+
+<details>
+<summary>그림에 표시한 경로와 근거</summary>
+
+- [`./`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a)
+  - 포함 → [`docs/hardware-matrix.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/hardware-matrix.md)
+  - 포함 → [`docs/engine-selection.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/engine-selection.md)
+  - 포함 → [`docs/memory-sizing.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/memory-sizing.md)
+- [`docs/`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs)
+  - 포함 → [`docs/local-inference.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/local-inference.md)
+  - 포함 → [`docs/coding-matrix.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/coding-matrix.md)
+  - 포함 → [`docs/training-sizing.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/training-sizing.md)
+- [`docs/uncensored-large-models/scripts/`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts)
+  - 포함 → [`docs/uncensored-large-models/scripts/common.sh`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts/common.sh)
+  - 포함 → [`docs/uncensored-large-models/scripts/serve_gguf.sh`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts/serve_gguf.sh)
+  - 포함 → [`docs/uncensored-large-models/scripts/serve_minimax_m3.sh`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts/serve_minimax_m3.sh)
+
+[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/CODE.md](./docs/CODE.md)
+
+</details>
+<!-- code-structure:end -->
+
 ## 포함된 하드웨어
 
 | GPU 구성 | 명목 VRAM | 주 연결 방식 | 권장 용도 |
