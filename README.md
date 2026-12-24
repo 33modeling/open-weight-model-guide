@@ -19,25 +19,27 @@ RTX 3050 6GB부터 16×H100, 8×MI300X·8×B300까지, GPU 구성별로 실행 �
 <!-- code-structure:begin -->
 ## 저장소 구조
 
+[**데이터 흐름 · 변경 영향 · 테스트 · 유지보수 보기 →**](./docs/code-atlas.md)
+
 ![open-weight-model-guide · 저장소 구조](./docs/code-structure.svg)
 
-[원본 SVG](./docs/code-structure.svg) · [분석 기준 `b4e7e73638`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a)
+[원본 SVG](./docs/code-structure.svg) · [분석 기준 `d06bd368fc`](https://github.com/33modeling/open-weight-model-guide/tree/d06bd368fc8c4059987d19c64d5efed0f990e4c6)
 
 <details>
 <summary>그림에 표시한 경로와 근거</summary>
 
-- [`./`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a)
-  - 포함 → [`docs/hardware-matrix.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/hardware-matrix.md)
-  - 포함 → [`docs/engine-selection.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/engine-selection.md)
-  - 포함 → [`docs/memory-sizing.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/memory-sizing.md)
-- [`docs/`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs)
-  - 포함 → [`docs/local-inference.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/local-inference.md)
-  - 포함 → [`docs/coding-matrix.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/coding-matrix.md)
-  - 포함 → [`docs/training-sizing.md`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/training-sizing.md)
-- [`docs/uncensored-large-models/scripts/`](https://github.com/33modeling/open-weight-model-guide/tree/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts)
-  - 포함 → [`docs/uncensored-large-models/scripts/common.sh`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts/common.sh)
-  - 포함 → [`docs/uncensored-large-models/scripts/serve_gguf.sh`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts/serve_gguf.sh)
-  - 포함 → [`docs/uncensored-large-models/scripts/serve_minimax_m3.sh`](https://github.com/33modeling/open-weight-model-guide/blob/b4e7e73638ad77c2ce8b55182c0765c4447ac80a/docs/uncensored-large-models/scripts/serve_minimax_m3.sh)
+- [`./`](https://github.com/33modeling/open-weight-model-guide/tree/d06bd368fc8c4059987d19c64d5efed0f990e4c6)
+  - 포함 → [`docs/hardware-matrix.md`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/hardware-matrix.md)
+  - 포함 → [`docs/engine-selection.md`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/engine-selection.md)
+  - 포함 → [`docs/memory-sizing.md`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/memory-sizing.md)
+- [`docs/`](https://github.com/33modeling/open-weight-model-guide/tree/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs)
+  - 포함 → [`docs/local-inference.md`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/local-inference.md)
+  - 포함 → [`docs/coding-matrix.md`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/coding-matrix.md)
+  - 포함 → [`docs/training-sizing.md`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/training-sizing.md)
+- [`docs/uncensored-large-models/scripts/`](https://github.com/33modeling/open-weight-model-guide/tree/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/uncensored-large-models/scripts)
+  - 포함 → [`docs/uncensored-large-models/scripts/common.sh`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/uncensored-large-models/scripts/common.sh)
+  - 포함 → [`docs/uncensored-large-models/scripts/serve_gguf.sh`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/uncensored-large-models/scripts/serve_gguf.sh)
+  - 포함 → [`docs/uncensored-large-models/scripts/serve_minimax_m3.sh`](https://github.com/33modeling/open-weight-model-guide/blob/d06bd368fc8c4059987d19c64d5efed0f990e4c6/docs/uncensored-large-models/scripts/serve_minimax_m3.sh)
 
 [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/CODE.md](./docs/CODE.md)
 
