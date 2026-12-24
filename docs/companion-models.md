@@ -31,7 +31,7 @@
 | [Qwen3-Embedding-8B](https://huggingface.co/Qwen/Qwen3-Embedding-8B) | 15.1GB | 40K | 텍스트 | Apache-2.0 |
 | [Qwen3-VL-Embedding-2B](https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B) | 4.3GB | 262K | 텍스트·이미지·영상 | Apache-2.0 |
 | [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) | 1.5GB | 8K | 텍스트·이미지·영상·음성 | Apache-2.0 |
-| [Mistral Multimodal Embed 1B](https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B) | 2.5GB | 미확인 | 텍스트·이미지·영상 | Apache-2.0 |
+| [Mistral Multimodal Embed 1B](https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B) | 2.5GB | 고정 제한 없음 | 텍스트·이미지·영상 | Apache-2.0 |
 | [BGE-M3](https://huggingface.co/BAAI/bge-m3) | 2.3GB | 8K | 텍스트 | MIT |
 
 `jina-embeddings-v5.1-omni-small`과 `jina-reranker-v3.5`는 CC BY-NC 4.0이라 상업 서비스 후보에서 제외했습니다.
