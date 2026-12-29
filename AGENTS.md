@@ -31,3 +31,21 @@
 2. 커밋하고 push한 뒤 `git ls-remote origin HEAD`가 내 커밋과 같은지 확인했다.
 3. 보고에 바뀐 점, 실행한 명령과 결과, 하지 못한 확인을 적었다.
 <!-- repo-navigation:end -->
+
+<!-- local-model:begin -->
+## 로컬 모델에 맡겨 볼 일
+
+새 PC에서 Muse Glimmer 30B나 Qwen4-35B-A3B 같은 로컬 모델로 작업할 때 이 목록에서 고른다. 두 모델은 글과 이미지를 읽고 글만 쓴다. 이 저장소에서 돌려 본 기록은 아직 없으니(2026-12-29) 한 번에 한 가지만 맡기고, 위 규칙과 검사로 결과를 확인한다.
+
+- `docs/memory-sizing.md`의 계산식과 예시 숫자를 다시 계산하고 단위 오류 찾기
+- `docs/hardware-matrix.md`와 `docs/best-pick/README.md`의 추천 모델이 서로 다른 곳 찾기
+- `docs/local-inference.md`의 파일 크기와 `docs/local-model-files.md`의 값 대조
+- `docs/uncensored-large-models/scripts/common.sh`의 입력 검사와 따옴표 처리 점검
+- `docs/serving/llama-cpp.md`와 `docs/serving/vllm.md`의 실행 명령에서 빠진 선택 항목 찾기
+- `docs/korean-models.md`의 긴 설명을 모델별 용도·크기·라이선스 표로 요약
+
+로컬 모델만으로 안 되는 일:
+
+- 모델 카드와 엔진 공식 문서에서 최신 값 확인
+- 대상 GPU에서 메모리와 속도 측정
+<!-- local-model:end -->
